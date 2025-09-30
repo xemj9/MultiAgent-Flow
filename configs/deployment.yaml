@@ -1,0 +1,283 @@
+# MultiAgent-Flow 部署配置
+# 支持本地开发、测试、生产等多种部署环境
+
+# 应用基础配置
+app:
+  name: "multiagent-flow"
+  version: "1.0.0"
+  description: "中文多智能体流程框架"
+  
+# 服务器配置
+server:
+  # HTTP服务配置
+  http:
+    host: "0.0.0.0"
+    port: 8000
+    workers: 4
+    timeout: 300
+    keepalive: 2
+    max_requests: 1000
+    max_requests_jitter: 50
+  
+  # HTTPS配置（生产环境）
+  https:
+    enabled: false
+    cert_file: "/etc/ssl/certs/multiagent.crt"
+    key_file: "/etc/ssl/private/multiagent.key"
+    port: 8443
+  
+  # WebSocket配置
+  websocket:
+    enabled: true
+    path: "/ws"
+    max_connections: 100
+    ping_interval: 30
+    ping_timeout: 10
+
+# 数据库配置
+database:
+  # 主数据库
+  primary:
+    type: "sqlite"  # sqlite, mysql, postgresql
+    host: "localhost"
+    port: 5432
+    name: "multiagent_flow"
+    user: "multiagent"
+    password: "${DB_PASSWORD}"
+    pool_size: 10
+    max_overflow: 20
+    pool_timeout: 30
+    pool_recycle: 3600
+  
+  # 缓存数据库
+  cache:
+    type: "redis"
+    host: "localhost"
+    port: 6379
+    db: 0
+    password: "${REDIS_PASSWORD}"
+    max_connections: 10
+    socket_timeout: 5
+    socket_connect_timeout: 5
+
+# 消息队列配置
+message_queue:
+  type: "redis"  # redis, rabbitmq, kafka
+  host: "localhost"
+  port: 6379
+  db: 1
+  password: "${REDIS_PASSWORD}"
+  
+  # 队列配置
+  queues:
+    agent_tasks: "agent:tasks"
+    tool_calls: "tool:calls"
+    notifications: "notifications"
+  
+  # 工作者配置
+  workers:
+    agent_worker:
+      queue: "agent:tasks"
+      concurrency: 4
+      prefetch: 10
+    tool_worker:
+      queue: "tool:calls"
+      concurrency: 2
+      prefetch: 5
+
+# 文件存储配置
+storage:
+  # 本地存储
+  local:
+    base_path: "/var/lib/multiagent-flow"
+    temp_path: "/tmp/multiagent-flow"
+    max_file_size: "100MB"
+    allowed_extensions: [".txt", ".json", ".yaml", ".yml", ".csv", ".pdf"]
+  
+  # 对象存储（可选）
+  object_storage:
+    enabled: false
+    type: "s3"  # s3, oss, cos
+    bucket: "multiagent-flow"
+    region: "us-east-1"
+    access_key: "${S3_ACCESS_KEY}"
+    secret_key: "${S3_SECRET_KEY}"
+    endpoint: ""
+
+# 监控配置
+monitoring:
+  # 健康检查
+  health_check:
+    enabled: true
+    path: "/health"
+    interval: 30
+    timeout: 10
+  
+  # 指标收集
+  metrics:
+    enabled: true
+    path: "/metrics"
+    prometheus:
+      enabled: true
+      port: 9090
+  
+  # 链路追踪
+  tracing:
+    enabled: false
+    jaeger:
+      agent_host: "localhost"
+      agent_port: 6831
+      service_name: "multiagent-flow"
+
+# 安全配置
+security:
+  # API认证
+  authentication:
+    enabled: true
+    type: "jwt"  # jwt, api_key, oauth2
+    secret_key: "${JWT_SECRET_KEY}"
+    algorithm: "HS256"
+    expire_minutes: 1440
+  
+  # CORS配置
+  cors:
+    enabled: true
+    allow_origins: ["*"]
+    allow_methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+    allow_headers: ["*"]
+    allow_credentials: true
+  
+  # 速率限制
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 100
+    burst_size: 20
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "json"
+  output: "file"
+  file_path: "/var/log/multiagent-flow/app.log"
+  max_size: "100MB"
+  backup_count: 10
+  
+  # 结构化日志
+  structured:
+    enabled: true
+    include_trace_id: true
+    include_user_id: true
+
+# 环境特定配置
+environments:
+  development:
+    server:
+      http:
+        host: "127.0.0.1"
+        port: 8000
+        workers: 1
+        reload: true
+    database:
+      primary:
+        type: "sqlite"
+        name: "data/dev.db"
+    logging:
+      level: "DEBUG"
+      output: "console"
+  
+  testing:
+    server:
+      http:
+        port: 8001
+    database:
+      primary:
+        type: "sqlite"
+        name: ":memory:"
+    logging:
+      level: "WARNING"
+      output: "console"
+  
+  production:
+    server:
+      http:
+        workers: 8
+      https:
+        enabled: true
+    database:
+      primary:
+        type: "postgresql"
+        pool_size: 20
+    security:
+      cors:
+        allow_origins: ["https://yourdomain.com"]
+    logging:
+      level: "INFO"
+      output: "file"
+
+# Docker配置
+docker:
+  image: "multiagent-flow:latest"
+  registry: "registry.example.com"
+  
+  # 容器配置
+  container:
+    memory: "2G"
+    cpu: "1.0"
+    restart_policy: "unless-stopped"
+  
+  # 网络配置
+  network:
+    name: "multiagent-network"
+    driver: "bridge"
+
+# Kubernetes配置
+kubernetes:
+  namespace: "multiagent-flow"
+  
+  # 部署配置
+  deployment:
+    replicas: 3
+    strategy: "RollingUpdate"
+    max_surge: 1
+    max_unavailable: 0
+  
+  # 服务配置
+  service:
+    type: "ClusterIP"
+    port: 80
+    target_port: 8000
+  
+  # 资源配置
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "2Gi"
+      cpu: "1000m"
+  
+  # 自动扩缩容
+  autoscaling:
+    enabled: true
+    min_replicas: 2
+    max_replicas: 10
+    target_cpu_percent: 70
+    target_memory_percent: 80
+
+# 备份配置
+backup:
+  enabled: true
+  schedule: "0 2 * * *"  # 每天凌晨2点
+  retention_days: 30
+  
+  # 数据库备份
+  database:
+    enabled: true
+    compression: true
+  
+  # 文件备份
+  files:
+    enabled: true
+    paths:
+      - "/var/lib/multiagent-flow/data"
+      - "/var/lib/multiagent-flow/configs"

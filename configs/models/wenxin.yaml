@@ -1,0 +1,107 @@
+# Wenxin (ERNIE) Models Configuration
+name: "wenxin"
+description: "百度文心一言模型配置"
+version: "1.0.0"
+provider: "wenxin"
+
+# 默认配置
+default:
+  model_name: "ernie-bot-turbo"
+  model_type: "chat"
+  temperature: 0.7
+  max_tokens: 2000
+  top_p: 0.8
+  penalty_score: 1.0
+  timeout: 30
+  max_retries: 3
+  retry_delay: 1.0
+  enable_cache: true
+  cache_ttl: 3600
+
+# 模型列表
+models:
+  # 文心一言系列
+  ernie-bot-4:
+    model_name: "ernie-bot-4"
+    model_type: "chat"
+    max_tokens: 4096
+    temperature: 0.7
+    description: "文心一言4.0旗舰版"
+    features:
+      - "中文理解"
+      - "逻辑推理"
+      - "代码生成"
+      - "创意写作"
+    performance:
+      latency: "低"
+      accuracy: "极高"
+      cost: "高"
+      
+  ernie-bot:
+    model_name: "ernie-bot"
+    model_type: "chat"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "文心一言标准版"
+    features:
+      - "中文对话"
+      - "知识问答"
+      - "文本生成"
+    performance:
+      latency: "中"
+      accuracy: "高"
+      cost: "中"
+      
+  ernie-bot-turbo:
+    model_name: "ernie-bot-turbo"
+    model_type: "chat"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "文心一言高速版"
+    features:
+      - "快速响应"
+      - "日常对话"
+      - "简单任务"
+    performance:
+      latency: "极低"
+      accuracy: "中高"
+      cost: "低"
+
+# API 配置
+api:
+  base_url: "https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop"
+  timeout: 30
+  max_concurrent_requests: 3
+  
+# 中文特性配置
+chinese_features:
+  traditional_support: true
+  dialect_support:
+    - "粤语"
+    - "四川话"
+    - "东北话"
+  cultural_context: true
+  idiom_understanding: true
+  poetry_generation: true
+
+# 应用场景配置
+use_cases:
+  customer_service:
+    recommended_model: "ernie-bot-turbo"
+    temperature: 0.3
+    max_tokens: 1000
+    
+  content_creation:
+    recommended_model: "ernie-bot-4"
+    temperature: 0.8
+    max_tokens: 4000
+    
+  code_assistance:
+    recommended_model: "ernie-bot-4"
+    temperature: 0.2
+    max_tokens: 2000
+    
+  education:
+    recommended_model: "ernie-bot"
+    temperature: 0.5
+    max_tokens: 2000

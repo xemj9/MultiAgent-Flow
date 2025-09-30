@@ -1,0 +1,75 @@
+[project]
+name = "MultiAgent-Flow"
+version = "0.1.0"
+description = "A powerful multi-agent framework optimized for Chinese scenarios and Baidu ecosystem"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+license = {text = "MIT"}
+keywords = ["agent", "ai", "baidu", "chinese", "llm", "framework"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "aiofiles>=24.1.0",
+    "aiohttp>=3.12.15",
+    "colorlog>=6.9.0",
+    "hydra-core>=1.3.2",
+    "jinja2>=3.1.6",
+    "openai>=1.99.0",
+    "openai-agents>=0.2.8",
+    "pandas>=2.3.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+    "rich>=14.1.0",
+    "tiktoken>=0.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "black>=24.0.0",
+    "isort>=5.13.0",
+    "mypy>=1.8.0",
+    "pre-commit>=3.6.0",
+]
+
+baidu = [
+    "qianfan>=0.4.0",
+    "baidu-aip>=4.16.0",
+]
+
+web = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "gradio>=4.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.black]
+line-length = 100
+target-version = ['py310']
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true

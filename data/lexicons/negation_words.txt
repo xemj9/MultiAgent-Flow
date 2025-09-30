@@ -1,0 +1,21 @@
+# 否定词
+不
+没
+无
+非
+未
+别
+莫
+勿
+不是
+没有
+不会
+不能
+不要
+不用
+not
+no
+never
+neither
+nor
+without

@@ -1,0 +1,27 @@
+# 正面情感词汇
+好
+棒
+优秀
+出色
+完美
+满意
+喜欢
+爱
+赞
+支持
+推荐
+值得
+不错
+很好
+非常好
+太好了
+amazing
+excellent
+great
+wonderful
+fantastic
+awesome
+perfect
+brilliant
+outstanding
+superb

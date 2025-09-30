@@ -1,0 +1,490 @@
+# =============================================================================
+# MultiAgent-Flow 生产环境配置
+# 针对生产部署优化，注重性能、安全性和稳定性
+# =============================================================================
+
+# 环境标识
+environment: "production"
+debug: false
+testing: false
+
+# =============================================================================
+# 应用配置
+# =============================================================================
+app:
+  name: "multiagent-flow"
+  version: "1.0.0"
+  description: "中文多智能体流程框架 - 生产环境"
+  log_level: "INFO"
+  reload: false
+  hot_reload: false
+  
+  # 生产环境优化
+  optimization:
+    preload_modules: true
+    lazy_loading: false
+    memory_optimization: true
+    gc_optimization: true
+
+# =============================================================================
+# 服务器配置
+# =============================================================================
+server:
+  # HTTP服务配置
+  host: "0.0.0.0"
+  port: 8000
+  workers: 8  # 建议设置为CPU核心数的2倍
+  worker_class: "uvicorn.workers.UvicornWorker"
+  worker_connections: 1000
+  max_requests: 2000
+  max_requests_jitter: 100
+  timeout: 300
+  keepalive: 5
+  backlog: 2048
+  
+  # 生产服务器优化
+  optimization:
+    preload_app: true
+    worker_tmp_dir: "/dev/shm"
+    max_worker_memory: "512MB"
+    worker_restart_threshold: 1000
+    
+  # SSL/TLS配置
+  ssl:
+    enabled: true
+    cert_file: "/etc/ssl/certs/multiagent-flow.crt"
+    key_file: "/etc/ssl/private/multiagent-flow.key"
+    ca_file: "/etc/ssl/certs/ca-bundle.crt"
+    ssl_version: "TLSv1_3"
+    ciphers: "ECDHE+AESGCM:ECDHE+CHACHA20:DHE+AESGCM:DHE+CHACHA20:!aNULL:!MD5:!DSS"
+    
+  # 安全头配置
+  security_headers:
+    hsts: "max-age=31536000; includeSubDomains"
+    csp: "default-src 'self'; script-src 'self' 'unsafe-inline'"
+    x_frame_options: "DENY"
+    x_content_type_options: "nosniff"
+
+# =============================================================================
+# 数据库配置
+# =============================================================================
+database:
+  # 主数据库 (PostgreSQL)
+  primary:
+    type: "postgresql"
+    host: "${DB_HOST}"
+    port: 5432
+    name: "${DB_NAME}"
+    user: "${DB_USER}"
+    password: "${DB_PASSWORD}"
+    
+    # 连接池配置
+    pool:
+      size: 20
+      max_overflow: 30
+      timeout: 30
+      recycle: 3600
+      pre_ping: true
+      
+    # 生产数据库优化
+    settings:
+      statement_timeout: 30000
+      idle_in_transaction_session_timeout: 60000
+      log_statement: "none"
+      log_min_duration_statement: 1000
+      shared_preload_libraries: "pg_stat_statements"
+      
+  # 只读副本 (可选)
+  replica:
+    enabled: true
+    host: "${DB_REPLICA_HOST}"
+    port: 5432
+    name: "${DB_NAME}"
+    user: "${DB_REPLICA_USER}"
+    password: "${DB_REPLICA_PASSWORD}"
+    
+    pool:
+      size: 10
+      max_overflow: 20
+
+# =============================================================================
+# 缓存配置
+# =============================================================================
+cache:
+  # Redis集群配置
+  type: "redis"
+  redis:
+    cluster: true
+    nodes:
+      - host: "${REDIS_HOST_1}"
+        port: 6379
+      - host: "${REDIS_HOST_2}"
+        port: 6379
+      - host: "${REDIS_HOST_3}"
+        port: 6379
+    password: "${REDIS_PASSWORD}"
+    decode_responses: true
+    socket_timeout: 5
+    socket_connect_timeout: 5
+    retry_on_timeout: true
+    health_check_interval: 30
+    max_connections: 50
+    
+  # 缓存策略
+  strategy:
+    default_timeout: 3600
+    max_entries: 100000
+    eviction_policy: "lru"
+    compression: true
+    
+  # 分层缓存
+  layers:
+    l1_cache:
+      type: "memory"
+      size: 1000
+      ttl: 300
+    l2_cache:
+      type: "redis"
+      ttl: 3600
+
+# =============================================================================
+# API配置
+# =============================================================================
+api:
+  # OpenAI配置
+  openai:
+    api_key: "${OPENAI_API_KEY}"
+    base_url: "https://api.openai.com/v1"
+    model: "gpt-4"
+    max_tokens: 4000
+    temperature: 0.3
+    timeout: 60
+    max_retries: 5
+    retry_delay: 2
+    
+    # 生产环境优化
+    optimization:
+      connection_pool_size: 100
+      connection_pool_maxsize: 200
+      keep_alive: true
+      
+  # 百度千帆配置
+  qianfan:
+    access_key: "${QIANFAN_ACCESS_KEY}"
+    secret_key: "${QIANFAN_SECRET_KEY}"
+    model: "ERNIE-Bot-4"
+    endpoint: "https://aip.baidubce.com"
+    timeout: 60
+    max_retries: 5
+    retry_delay: 2
+    
+    # 生产环境优化
+    optimization:
+      connection_pool_size: 50
+      request_rate_limit: 100
+      
+  # DeepSeek配置
+  deepseek:
+    api_key: "${DEEPSEEK_API_KEY}"
+    base_url: "https://api.deepseek.com/v1"
+    model: "deepseek-chat"
+    timeout: 60
+    max_retries: 3
+
+# =============================================================================
+# Agent配置
+# =============================================================================
+agents:
+  # 全局Agent配置
+  global:
+    max_concurrent_agents: 100
+    agent_timeout: 300
+    memory_limit: "256MB"
+    
+  # 中文Agent配置
+  chinese_agent:
+    model_provider: "qianfan"
+    model_name: "ERNIE-Bot-4"
+    max_tokens: 4000
+    temperature: 0.2
+    enable_tools: true
+    enable_memory: true
+    memory_size: 1000
+    
+    # 中文处理优化
+    chinese_processing:
+      jieba_dict: "/opt/multiagent/data/dicts/chinese_dict.txt"
+      stopwords: "/opt/multiagent/data/lexicons/stopwords.txt"
+      enable_pos_tagging: true
+      enable_ner: true
+      cache_enabled: true
+      cache_size: 10000
+      
+  # 业务分析Agent配置
+  business_agent:
+    model_provider: "openai"
+    model_name: "gpt-4"
+    max_tokens: 3000
+    temperature: 0.1
+    enable_tools: true
+    
+  # 客服Agent配置
+  customer_service_agent:
+    model_provider: "qianfan"
+    model_name: "ERNIE-Bot-turbo"
+    max_tokens: 2000
+    temperature: 0.3
+    response_time_limit: 5
+
+# =============================================================================
+# 工具配置
+# =============================================================================
+tools:
+  # 全局工具配置
+  global:
+    timeout: 60
+    max_retries: 3
+    retry_delay: 1
+    
+  # HTTP客户端
+  http_client:
+    timeout: 60
+    max_retries: 5
+    retry_delay: 2
+    connection_pool_size: 100
+    max_connections: 200
+    
+    # 安全配置
+    security:
+      allowed_domains:
+        - "api.openai.com"
+        - "aip.baidubce.com"
+        - "api.deepseek.com"
+      blocked_ips:
+        - "127.0.0.1"
+        - "localhost"
+      max_response_size: "10MB"
+      
+  # 知识库
+  knowledge_base:
+    storage_path: "/opt/multiagent/data/knowledge"
+    vector_store: "faiss"
+    embedding_model: "text-embedding-ada-002"
+    cache_enabled: true
+    cache_size: 10000
+    
+  # 情感分析
+  sentiment_analyzer:
+    model: "baidu"
+    threshold: 0.5
+    cache_enabled: true
+    batch_size: 100
+
+# =============================================================================
+# 安全配置
+# =============================================================================
+security:
+  # 认证配置
+  authentication:
+    enabled: true
+    method: "jwt"
+    jwt_secret: "${JWT_SECRET_KEY}"
+    jwt_expiration: 86400  # 24小时
+    
+  # 授权配置
+  authorization:
+    enabled: true
+    rbac_enabled: true
+    
+  # 速率限制
+  rate_limiting:
+    enabled: true
+    global_limit: 1000  # 每分钟
+    per_user_limit: 100  # 每分钟
+    burst_limit: 50
+    
+  # 内容过滤
+  content_filter:
+    enabled: true
+    max_input_length: 10000
+    blocked_patterns:
+      - "password"
+      - "secret"
+      - "token"
+      
+  # 文件上传安全
+  file_upload:
+    enabled: true
+    max_file_size: "10MB"
+    allowed_extensions: [".txt", ".json", ".yaml", ".csv"]
+    scan_for_malware: true
+    
+  # 网络安全
+  network:
+    firewall_enabled: true
+    ddos_protection: true
+    ip_whitelist: []
+    ip_blacklist: []
+
+# =============================================================================
+# 监控配置
+# =============================================================================
+monitoring:
+  # 健康检查
+  health_check:
+    enabled: true
+    endpoint: "/health"
+    interval: 30
+    timeout: 10
+    
+  # 指标收集
+  metrics:
+    enabled: true
+    endpoint: "/metrics"
+    port: 9090
+    
+    # Prometheus配置
+    prometheus:
+      enabled: true
+      job_name: "multiagent-flow"
+      scrape_interval: "15s"
+      
+  # 链路追踪
+  tracing:
+    enabled: true
+    service_name: "multiagent-flow"
+    sample_rate: 0.1
+    
+    # Jaeger配置
+    jaeger:
+      enabled: true
+      agent_host: "${JAEGER_AGENT_HOST}"
+      agent_port: 6831
+      
+  # 日志聚合
+  logging:
+    level: "INFO"
+    format: "json"
+    
+    # ELK Stack配置
+    elasticsearch:
+      enabled: true
+      host: "${ELASTICSEARCH_HOST}"
+      port: 9200
+      index: "multiagent-flow-logs"
+      
+  # 告警配置
+  alerting:
+    enabled: true
+    
+    # 告警规则
+    rules:
+      - name: "high_error_rate"
+        condition: "error_rate > 0.05"
+        duration: "5m"
+        severity: "critical"
+        
+      - name: "high_response_time"
+        condition: "response_time_p95 > 5s"
+        duration: "10m"
+        severity: "warning"
+        
+      - name: "low_memory"
+        condition: "memory_usage > 0.9"
+        duration: "5m"
+        severity: "critical"
+
+# =============================================================================
+# 备份和恢复
+# =============================================================================
+backup:
+  enabled: true
+  
+  # 数据库备份
+  database:
+    enabled: true
+    schedule: "0 2 * * *"  # 每天凌晨2点
+    retention_days: 30
+    compression: true
+    encryption: true
+    storage_path: "/var/backups/multiagent/db"
+    
+  # 配置备份
+  config:
+    enabled: true
+    schedule: "0 3 * * 0"  # 每周日凌晨3点
+    retention_weeks: 12
+    storage_path: "/var/backups/multiagent/config"
+    
+  # 日志备份
+  logs:
+    enabled: true
+    schedule: "0 1 * * *"  # 每天凌晨1点
+    retention_days: 90
+    compression: true
+    storage_path: "/var/backups/multiagent/logs"
+
+# =============================================================================
+# 性能优化
+# =============================================================================
+performance:
+  # 内存优化
+  memory:
+    max_heap_size: "2GB"
+    gc_strategy: "G1GC"
+    memory_pool_size: "512MB"
+    
+  # CPU优化
+  cpu:
+    thread_pool_size: 100
+    async_pool_size: 50
+    
+  # I/O优化
+  io:
+    connection_pool_size: 200
+    read_timeout: 30
+    write_timeout: 30
+    
+  # 缓存优化
+  cache_optimization:
+    preload_cache: true
+    cache_warming: true
+    cache_compression: true
+
+# =============================================================================
+# 部署配置
+# =============================================================================
+deployment:
+  # 容器配置
+  container:
+    image: "multiagent-flow:latest"
+    resources:
+      cpu_limit: "2"
+      memory_limit: "4Gi"
+      cpu_request: "1"
+      memory_request: "2Gi"
+      
+  # Kubernetes配置
+  kubernetes:
+    namespace: "multiagent-flow"
+    replicas: 3
+    
+    # 服务配置
+    service:
+      type: "ClusterIP"
+      port: 8000
+      
+    # Ingress配置
+    ingress:
+      enabled: true
+      host: "multiagent-flow.example.com"
+      tls_enabled: true
+      
+  # Docker Compose配置
+  docker_compose:
+    version: "3.8"
+    networks:
+      - "multiagent-network"
+    volumes:
+      - "/opt/multiagent/data:/app/data"
+      - "/opt/multiagent/logs:/app/logs"

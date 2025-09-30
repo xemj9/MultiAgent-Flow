@@ -1,0 +1,25 @@
+{
+  "faqs": [
+    {
+      "id": 1,
+      "question": "什么是MultiAgent-Flow？",
+      "answer": "MultiAgent-Flow是一个多智能体流程框架，支持中文处理和多种AI工具集成。",
+      "category": "产品介绍",
+      "tags": ["基础", "介绍", "框架"]
+    },
+    {
+      "id": 2,
+      "question": "如何安装和使用？",
+      "answer": "请参考README文档中的安装指南，使用pip install安装依赖包。",
+      "category": "安装使用",
+      "tags": ["安装", "使用", "文档"]
+    },
+    {
+      "id": 3,
+      "question": "支持哪些AI模型？",
+      "answer": "支持百度文心一言、OpenAI GPT系列等多种大语言模型。",
+      "category": "技术支持",
+      "tags": ["模型", "AI", "集成"]
+    }
+  ]
+}

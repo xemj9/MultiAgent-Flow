@@ -1,0 +1,26 @@
+# 负面情感词汇
+差
+坏
+糟糕
+失望
+不满
+讨厌
+恨
+反对
+不推荐
+不值得
+很差
+非常差
+太差了
+垃圾
+废物
+terrible
+awful
+horrible
+bad
+worse
+worst
+disappointing
+frustrating
+annoying
+disgusting

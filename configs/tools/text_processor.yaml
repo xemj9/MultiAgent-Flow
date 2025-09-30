@@ -1,0 +1,334 @@
+# Text Processor Tool Configuration
+# 文本处理工具配置文件
+tool:
+  name: "text_processor"
+  description: "文本处理工具，支持中文优化的多种文本操作"
+  version: "1.0.0"
+  type: "processing"
+
+# 基础配置
+basic:
+  # 编码配置
+  encoding:
+    default: "utf-8"
+    auto_detect: true
+    fallback_encodings: ["gbk", "gb2312", "big5"]
+    
+  # 语言配置
+  language:
+    primary: "zh"  # 主要语言
+    secondary: ["en"]  # 次要语言
+    auto_detect: true
+
+# 文本清理配置
+cleaning:
+  # 基础清理
+  basic:
+    remove_extra_spaces: true
+    remove_tabs: true
+    remove_newlines: false
+    normalize_whitespace: true
+    
+  # 特殊字符处理
+  special_chars:
+    remove_control_chars: true
+    normalize_quotes: true
+    normalize_dashes: true
+    remove_zero_width_chars: true
+    
+  # 内容过滤
+  content_filter:
+    remove_urls: false
+    remove_emails: false
+    remove_phone_numbers: false
+    remove_numbers: false
+    mask_sensitive_info: false
+
+# 中文处理配置
+chinese:
+  # 标点符号处理
+  punctuation:
+    normalize_chinese_punctuation: true
+    convert_to_english: false
+    remove_redundant: true
+    
+    # 标点符号映射
+    mapping:
+      "，": ","
+      "。": "."
+      "！": "!"
+      "？": "?"
+      "：": ":"
+      "；": ";"
+      """: "\""
+      """: "\""
+      "'": "'"
+      "'": "'"
+      "（": "("
+      "）": ")"
+      "【": "["
+      "】": "]"
+      "《": "<"
+      "》": ">"
+      "—": "-"
+      "…": "..."
+      
+  # 繁简转换
+  traditional_simplified:
+    enabled: false
+    direction: "t2s"  # t2s (繁转简), s2t (简转繁)
+    
+  # 分词配置
+  segmentation:
+    enabled: false
+    tool: "jieba"  # jieba, pkuseg, thulac
+    custom_dict: "data/dicts/custom_words.txt"
+
+# 文本标准化配置
+normalization:
+  # 大小写处理
+  case:
+    convert_to_lowercase: false
+    convert_to_uppercase: false
+    title_case: false
+    
+  # 数字处理
+  numbers:
+    normalize_chinese_numbers: true
+    convert_to_arabic: false
+    remove_number_separators: true
+    
+  # 英文处理
+  english:
+    normalize_contractions: true
+    expand_abbreviations: false
+
+# 关键词提取配置
+keyword_extraction:
+  # 提取方法
+  methods:
+    tfidf:
+      enabled: true
+      max_features: 1000
+      ngram_range: [1, 2]
+      
+    textrank:
+      enabled: false
+      window_size: 5
+      damping: 0.85
+      
+  # 停用词配置
+  stop_words:
+    enabled: true
+    builtin_lists: ["chinese", "english"]
+    custom_file: "data/dicts/stop_words.txt"
+    
+    # 内置停用词
+    chinese_stop_words:
+      - "的"
+      - "了"
+      - "在"
+      - "是"
+      - "我"
+      - "有"
+      - "和"
+      - "就"
+      - "不"
+      - "人"
+      - "都"
+      - "一"
+      - "个"
+      - "上"
+      - "也"
+      - "很"
+      - "到"
+      - "说"
+      - "要"
+      - "去"
+      - "你"
+      - "会"
+      - "着"
+      - "没"
+      - "看"
+      - "好"
+      - "自己"
+      - "这"
+      - "那"
+      - "里"
+      - "他"
+      - "她"
+      - "它"
+      - "们"
+      - "与"
+      - "及"
+      - "或"
+      - "但"
+      - "而"
+      - "因为"
+      - "所以"
+      - "如果"
+      - "虽然"
+      - "然而"
+      - "因此"
+
+# 文本分析配置
+analysis:
+  # 统计分析
+  statistics:
+    count_characters: true
+    count_words: true
+    count_sentences: true
+    count_paragraphs: true
+    calculate_readability: false
+    
+  # 语言检测
+  language_detection:
+    enabled: true
+    confidence_threshold: 0.8
+    
+  # 情感倾向
+  sentiment_hint:
+    enabled: false
+    simple_rules: true
+
+# 文本分割配置
+splitting:
+  # 句子分割
+  sentence:
+    enabled: true
+    min_length: 5
+    max_length: 500
+    preserve_formatting: false
+    
+    # 中文句子分割符
+    chinese_delimiters:
+      - "。"
+      - "！"
+      - "？"
+      - "；"
+      - "…"
+      
+  # 段落分割
+  paragraph:
+    enabled: true
+    min_length: 20
+    preserve_empty_lines: false
+
+# 去重配置
+deduplication:
+  # 去重方法
+  method: "similarity"  # exact, similarity, hash
+  
+  # 相似度去重
+  similarity:
+    threshold: 0.9
+    algorithm: "jaccard"  # jaccard, cosine, levenshtein
+    
+  # 哈希去重
+  hash:
+    algorithm: "md5"  # md5, sha1, sha256
+
+# 格式化配置
+formatting:
+  # JSON格式化
+  json:
+    ensure_ascii: false
+    indent: 2
+    sort_keys: false
+    
+  # 文本格式化
+  text:
+    line_length: 80
+    paragraph_spacing: 1
+    preserve_structure: true
+
+# 提取配置
+extraction:
+  # 数字提取
+  numbers:
+    integers: true
+    floats: true
+    percentages: true
+    currencies: true
+    
+  # 联系信息提取
+  contact:
+    emails: true
+    phone_numbers: true
+    urls: true
+    
+  # 实体提取
+  entities:
+    enabled: false
+    types: ["PERSON", "ORG", "LOC", "DATE"]
+
+# 摘要配置
+summarization:
+  # 摘要方法
+  method: "extractive"  # extractive, abstractive
+  
+  # 提取式摘要
+  extractive:
+    sentence_count: 3
+    algorithm: "textrank"
+    
+  # 长度控制
+  length:
+    max_sentences: 5
+    max_characters: 500
+    min_characters: 50
+
+# 性能配置
+performance:
+  # 并发处理
+  concurrency:
+    max_workers: 4
+    batch_size: 100
+    
+  # 内存管理
+  memory:
+    max_text_size: 1048576  # 1MB
+    chunk_size: 10000
+    
+  # 缓存配置
+  caching:
+    enabled: true
+    max_cache_size: 1000
+    ttl: 3600  # 1小时
+
+# 监控配置
+monitoring:
+  # 指标收集
+  metrics:
+    enabled: true
+    collection_interval: 60
+    
+    # 收集指标
+    collect:
+      - "processing_count"
+      - "processing_latency"
+      - "text_length_distribution"
+      - "error_rate"
+      - "cache_hit_rate"
+      
+  # 日志配置
+  logging:
+    level: "INFO"
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file: "logs/text_processor.log"
+    max_size: "20MB"
+    backup_count: 3
+
+# 开发配置
+development:
+  debug_mode: false
+  profile_performance: false
+  
+  # 测试用例
+  test_cases:
+    - input: "这是一个测试文本，包含中文标点符号！"
+      operation: "clean"
+      expected_output: "这是一个测试文本，包含中文标点符号!"
+    - input: "重复的句子。重复的句子。不同的句子。"
+      operation: "deduplicate"
+      expected_count: 2

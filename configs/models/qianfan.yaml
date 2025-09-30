@@ -1,0 +1,121 @@
+# Baidu Qianfan Models Configuration
+name: "qianfan"
+description: "百度千帆大模型平台配置"
+version: "1.0.0"
+provider: "baidu_qianfan"
+
+# 默认配置
+default:
+  model_name: "ERNIE-Bot-turbo"
+  model_type: "chat"
+  temperature: 0.7
+  max_tokens: 2000
+  top_p: 0.8
+  penalty_score: 1.0
+  timeout: 30
+  max_retries: 3
+  retry_delay: 1.0
+  enable_cache: true
+  cache_ttl: 3600
+
+# 模型列表
+models:
+  # ERNIE 系列
+  ernie-bot-4:
+    model_name: "ERNIE-Bot-4"
+    model_type: "chat"
+    max_tokens: 4096
+    temperature: 0.7
+    description: "文心一言4.0，最强中文理解能力"
+    supports_chinese: true
+    cost_per_1k_tokens:
+      input: 0.12
+      output: 0.12
+      
+  ernie-bot:
+    model_name: "ERNIE-Bot"
+    model_type: "chat"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "文心一言标准版"
+    supports_chinese: true
+    cost_per_1k_tokens:
+      input: 0.012
+      output: 0.012
+      
+  ernie-bot-turbo:
+    model_name: "ERNIE-Bot-turbo"
+    model_type: "chat"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "文心一言Turbo版，速度更快"
+    supports_chinese: true
+    cost_per_1k_tokens:
+      input: 0.008
+      output: 0.008
+
+  # 专业模型
+  bloomz-7b:
+    model_name: "BLOOMZ-7B"
+    model_type: "chat"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "BLOOMZ-7B 多语言模型"
+    supports_multilingual: true
+    cost_per_1k_tokens:
+      input: 0.004
+      output: 0.004
+      
+  llama2-7b-chat:
+    model_name: "Llama-2-7b-chat"
+    model_type: "chat"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "Llama2-7B 对话模型"
+    cost_per_1k_tokens:
+      input: 0.004
+      output: 0.004
+
+  # Embedding 模型
+  embedding-v1:
+    model_name: "Embedding-V1"
+    model_type: "embedding"
+    max_tokens: 384
+    description: "百度向量化模型"
+    embedding_dimension: 384
+    supports_chinese: true
+    cost_per_1k_tokens:
+      input: 0.002
+
+# API 配置
+api:
+  base_url: "https://aip.baidubce.com"
+  auth_url: "https://aip.baidubce.com/oauth/2.0/token"
+  timeout: 30
+  max_concurrent_requests: 5
+  rate_limit:
+    requests_per_minute: 300
+    tokens_per_minute: 300000
+
+# 认证配置
+auth:
+  grant_type: "client_credentials"
+  token_cache_ttl: 2592000  # 30天
+
+# 错误处理
+error_handling:
+  max_retries: 3
+  retry_delay: 1.0
+  exponential_backoff: true
+  retry_on_errors:
+    - "rate_limit_exceeded"
+    - "server_error"
+    - "timeout"
+    - "token_expired"
+
+# 中文优化
+chinese_optimization:
+  enable_traditional_chinese: true
+  enable_pinyin: true
+  enable_word_segmentation: true
+  custom_dictionary: "configs/dicts/chinese_dict.txt"

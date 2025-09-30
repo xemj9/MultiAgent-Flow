@@ -1,0 +1,141 @@
+# 商业分析智能体配置文件
+# Business Analysis Agent Configuration
+
+# 应用配置
+app:
+  name: "business-analysis-demo"
+  version: "1.0.0"
+  description: "商业分析智能体演示"
+  debug: true
+
+# 智能体配置
+agent:
+  type: "business"
+  name: "商业分析师"
+  description: "专业的商业分析智能体，擅长财务分析、市场研究和商业策略"
+  
+  # 模型配置
+  model:
+    provider: "openai"  # openai, baidu_qianfan, baidu_aip
+    name: "gpt-3.5-turbo"
+    temperature: 0.7
+    max_tokens: 2000
+    timeout: 30
+    
+  # 系统提示
+  system_prompt: |
+    你是一位专业的商业分析师，具有丰富的财务分析、市场研究和商业策略经验。
+    你的任务是：
+    1. 分析财务数据和业务指标
+    2. 进行市场趋势分析
+    3. 提供商业洞察和建议
+    4. 生成专业的分析报告
+    
+    请用专业、准确、有洞察力的方式回答问题。
+
+# 工具配置
+tools:
+  # HTTP 客户端
+  http_client:
+    enabled: true
+    timeout: 30
+    max_retries: 3
+    headers:
+      User-Agent: "MultiAgent-Flow/1.0"
+    
+  # 知识库
+  knowledge_base:
+    enabled: true
+    data_path: "../../data/knowledge"
+    index_path: "../../data/cache/business_kb_index"
+    embedding_model: "text-embedding-ada-002"
+    similarity_threshold: 0.7
+    max_results: 10
+    
+  # 情感分析
+  sentiment_analyzer:
+    enabled: true
+    model_type: "lexicon"  # lexicon, ml, api
+    lexicon_path: "../../data/lexicons"
+    confidence_threshold: 0.6
+
+# 数据源配置
+data_sources:
+  # 财务数据
+  financial:
+    enabled: true
+    sources:
+      - type: "csv"
+        path: "data/financial_data.csv"
+      - type: "api"
+        url: "https://api.example.com/financial"
+        auth_type: "bearer"
+        
+  # 市场数据
+  market:
+    enabled: true
+    sources:
+      - type: "json"
+        path: "data/market_data.json"
+      - type: "api"
+        url: "https://api.example.com/market"
+
+# 分析配置
+analysis:
+  # 财务分析
+  financial:
+    metrics:
+      - "revenue_growth"
+      - "profit_margin"
+      - "roi"
+      - "cash_flow"
+    time_periods:
+      - "monthly"
+      - "quarterly"
+      - "yearly"
+      
+  # 市场分析
+  market:
+    segments:
+      - "consumer_behavior"
+      - "competitor_analysis"
+      - "market_trends"
+    indicators:
+      - "market_share"
+      - "growth_rate"
+      - "customer_satisfaction"
+
+# 报告配置
+reporting:
+  formats:
+    - "markdown"
+    - "json"
+    - "pdf"
+  templates:
+    financial: "templates/financial_report.md"
+    market: "templates/market_report.md"
+    swot: "templates/swot_analysis.md"
+  output_path: "reports/"
+
+# 性能配置
+performance:
+  cache_enabled: true
+  cache_ttl: 3600  # 1小时
+  max_concurrent_requests: 5
+  request_timeout: 30
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/business_analysis.log"
+  max_size: "10MB"
+  backup_count: 5
+
+# 安全配置
+security:
+  api_key_required: false
+  rate_limit:
+    enabled: true
+    requests_per_minute: 60
+  data_encryption: false

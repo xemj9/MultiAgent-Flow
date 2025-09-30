@@ -1,0 +1,268 @@
+# 开发环境配置
+# 针对本地开发优化的配置，注重调试和快速迭代
+
+# 环境标识
+environment: "development"
+debug: true
+testing: false
+
+# 应用配置
+app:
+  name: "multiagent-flow-dev"
+  log_level: "DEBUG"
+  reload: true
+  hot_reload: true
+
+# 服务器配置
+server:
+  host: "127.0.0.1"
+  port: 8000
+  workers: 1
+  reload: true
+  access_log: true
+  
+  # 开发服务器特定配置
+  dev_server:
+    auto_reload: true
+    reload_dirs: ["multiagent", "configs", "examples"]
+    reload_includes: ["*.py", "*.yaml", "*.yml", "*.json"]
+    reload_excludes: ["*.pyc", "__pycache__", ".git"]
+
+# 数据库配置（开发环境使用SQLite）
+database:
+  type: "sqlite"
+  path: "data/dev.db"
+  echo: true  # 打印SQL语句
+  create_tables: true
+  
+  # 开发数据库设置
+  settings:
+    foreign_keys: true
+    journal_mode: "WAL"
+    synchronous: "NORMAL"
+    cache_size: 1000
+
+# 缓存配置（开发环境使用内存缓存）
+cache:
+  type: "memory"
+  default_timeout: 300
+  max_entries: 1000
+  
+  # Redis配置（可选，用于测试Redis功能）
+  redis:
+    enabled: false
+    host: "localhost"
+    port: 6379
+    db: 0
+    decode_responses: true
+
+# API配置
+api:
+  # OpenAI配置
+  openai:
+    api_key: "${OPENAI_API_KEY}"
+    base_url: "https://api.openai.com/v1"
+    model: "gpt-3.5-turbo"
+    max_tokens: 2000
+    temperature: 0.7
+    timeout: 30
+    max_retries: 3
+  
+  # 百度千帆配置
+  qianfan:
+    ak: "${QIANFAN_AK}"
+    sk: "${QIANFAN_SK}"
+    model: "ERNIE-Bot-turbo"
+    endpoint: "https://aip.baidubce.com"
+    timeout: 30
+    max_retries: 3
+  
+  # 百度AIP配置
+  baidu_aip:
+    app_id: "${BAIDU_APP_ID}"
+    api_key: "${BAIDU_API_KEY}"
+    secret_key: "${BAIDU_SECRET_KEY}"
+    timeout: 10
+
+# Agent配置
+agents:
+  # 默认Agent配置
+  default:
+    model: "gpt-3.5-turbo"
+    max_tokens: 1500
+    temperature: 0.7
+    stream: false
+    
+  # 中文Agent配置
+  chinese_agent:
+    model: "ERNIE-Bot-turbo"
+    max_tokens: 2000
+    temperature: 0.5
+    enable_tools: true
+    enable_memory: true
+    memory_size: 100
+    
+    # 中文处理配置
+    chinese_processing:
+      jieba_dict: "data/dicts/chinese_dict.txt"
+      stopwords: "data/lexicons/stopwords.txt"
+      enable_pos_tagging: true
+      enable_ner: true
+
+# 工具配置
+tools:
+  # HTTP客户端
+  http_client:
+    timeout: 30
+    max_retries: 3
+    retry_delay: 1
+    user_agent: "MultiAgent-Flow-Dev/1.0"
+  
+  # 知识库
+  knowledge_base:
+    type: "local"
+    path: "data/knowledge"
+    index_type: "simple"
+    chunk_size: 500
+    overlap: 50
+  
+  # 情感分析
+  sentiment_analyzer:
+    model: "local"
+    lexicon_path: "data/lexicons"
+    enable_cache: true
+
+# 日志配置
+logging:
+  version: 1
+  disable_existing_loggers: false
+  
+  formatters:
+    dev_formatter:
+      format: '%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s'
+      datefmt: '%Y-%m-%d %H:%M:%S'
+  
+  handlers:
+    console:
+      class: logging.StreamHandler
+      level: DEBUG
+      formatter: dev_formatter
+      stream: ext://sys.stdout
+    
+    file:
+      class: logging.handlers.RotatingFileHandler
+      level: DEBUG
+      formatter: dev_formatter
+      filename: logs/dev.log
+      maxBytes: 10485760  # 10MB
+      backupCount: 3
+      encoding: utf-8
+  
+  loggers:
+    multiagent:
+      level: DEBUG
+      handlers: [console, file]
+      propagate: false
+    
+    uvicorn:
+      level: INFO
+      handlers: [console]
+      propagate: false
+
+# 开发工具配置
+dev_tools:
+  # 代码重载
+  auto_reload:
+    enabled: true
+    watch_dirs: ["multiagent", "configs"]
+    ignore_patterns: ["*.pyc", "__pycache__", ".git"]
+  
+  # 调试配置
+  debug:
+    enabled: true
+    profiler: false
+    memory_profiler: false
+    
+  # 测试配置
+  testing:
+    auto_test: false
+    test_on_save: false
+    coverage: true
+
+# 性能配置（开发环境放宽限制）
+performance:
+  # 请求限制
+  rate_limiting:
+    enabled: false
+  
+  # 超时配置
+  timeouts:
+    request: 300
+    agent_response: 120
+    tool_execution: 60
+  
+  # 并发配置
+  concurrency:
+    max_workers: 4
+    max_concurrent_requests: 10
+
+# 安全配置（开发环境宽松设置）
+security:
+  # 认证配置
+  authentication:
+    enabled: false  # 开发环境可以关闭认证
+    
+  # CORS配置
+  cors:
+    enabled: true
+    allow_origins: ["*"]
+    allow_methods: ["*"]
+    allow_headers: ["*"]
+    allow_credentials: true
+
+# 存储配置
+storage:
+  base_path: "data"
+  temp_path: "temp"
+  max_file_size: "50MB"
+  
+  # 开发环境文件配置
+  files:
+    auto_cleanup: false
+    keep_temp_files: true
+
+# 监控配置（开发环境简化）
+monitoring:
+  enabled: true
+  metrics:
+    enabled: false
+  health_check:
+    enabled: true
+    path: "/health"
+
+# 特性开关
+features:
+  # 实验性功能
+  experimental:
+    enabled: true
+    new_agent_types: true
+    advanced_tools: true
+  
+  # 调试功能
+  debug_features:
+    request_logging: true
+    response_logging: true
+    performance_tracking: true
+    memory_tracking: false
+
+# 环境变量映射
+env_vars:
+  required:
+    - OPENAI_API_KEY
+    - QIANFAN_AK
+    - QIANFAN_SK
+  optional:
+    - BAIDU_APP_ID
+    - BAIDU_API_KEY
+    - BAIDU_SECRET_KEY
+    - REDIS_URL

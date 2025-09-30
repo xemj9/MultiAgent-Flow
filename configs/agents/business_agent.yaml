@@ -1,0 +1,172 @@
+# Business Agent Configuration
+# 商业分析智能体配置文件
+
+agent:
+  name: "business-agent"
+  description: "专业的商业分析智能体，擅长财务分析、市场研究和商业策略"
+  version: "1.0.0"
+  type: "business"
+  language: "zh-CN"
+  
+# 模型配置
+model:
+  provider: "openai"  # 商业分析需要高质量推理
+  model_name: "gpt-4"
+  api_key: "${OPENAI_API_KEY}"
+  temperature: 0.3  # 较低温度确保分析准确性
+  max_tokens: 4000
+  top_p: 0.9
+  
+  # 备用模型配置
+  fallback:
+    provider: "baidu"
+    model_name: "ernie-bot-4.0"
+    api_key: "${BAIDU_API_KEY}"
+    secret_key: "${BAIDU_SECRET_KEY}"
+    temperature: 0.3
+    max_tokens: 4000
+
+# 商业分析专用配置
+business_analysis:
+  # 支持的分析类型
+  analysis_types:
+    - "市场分析"
+    - "竞争分析" 
+    - "财务分析"
+    - "风险评估"
+    - "商业计划"
+    - "行业分析"
+    - "产品分析"
+    - "投资分析"
+    - "运营分析"
+    - "战略规划"
+  
+  # 数据源配置
+  data_sources:
+    knowledge_base:
+      enabled: true
+      categories: ["financial", "market", "industry", "competitor"]
+      max_results: 20
+    
+    external_apis:
+      enabled: true
+      timeout: 30
+      max_retries: 3
+    
+    file_sources:
+      enabled: true
+      supported_formats: ["csv", "xlsx", "json", "pdf"]
+      max_file_size: "50MB"
+  
+  # 分析配置
+  analysis_config:
+    confidence_threshold: 0.7
+    max_recommendations: 10
+    include_risk_assessment: true
+    generate_charts: false  # 暂不支持图表生成
+    
+  # 知识库配置
+  knowledge_base:
+    enabled: true
+    data_path: "../../data/knowledge"
+    index_path: "../../data/cache/business_kb_index"
+    embedding_model: "text-embedding-ada-002"
+    similarity_threshold: 0.75
+    max_results: 15
+    
+  # 情感分析配置（用于市场情绪分析）
+  sentiment_analysis:
+    enabled: true
+    model_type: "lexicon"
+    lexicon_path: "../../data/lexicons"
+    include_confidence: true
+
+# 提示词模板
+prompts:
+  system_template: |
+    你是一位资深的商业分析师，具有丰富的财务分析、市场研究和商业策略经验。
+    你的专业领域包括：
+    1. 财务数据分析和财务建模
+    2. 市场趋势分析和消费者洞察
+    3. 竞争对手分析和行业研究
+    4. 商业风险评估和机会识别
+    5. 战略规划和商业计划制定
+    
+    分析原则：
+    - 基于数据和事实进行客观分析
+    - 提供具体、可操作的建议
+    - 考虑多维度因素和潜在风险
+    - 使用专业术语但保持清晰易懂
+    - 提供量化指标和定性洞察
+    
+  analysis_template: |
+    请对以下商业问题进行专业分析：
+    
+    问题：{query}
+    分析类型：{analysis_type}
+    
+    相关数据：
+    {data_context}
+    
+    请按以下结构提供分析：
+    1. 执行摘要
+    2. 关键发现
+    3. 详细分析
+    4. 风险评估
+    5. 建议措施
+    6. 实施路径
+    
+  recommendation_template: |
+    基于分析结果，请提供具体的商业建议：
+    
+    分析结果：{analysis_result}
+    
+    请为每个建议提供：
+    - 建议标题
+    - 详细描述
+    - 优先级（1-10）
+    - 预期影响
+    - 实施难度
+    - 时间框架
+
+# 工具配置
+tools:
+  # 知识库工具
+  knowledge_base:
+    enabled: true
+    config_path: "../tools/knowledge_base.yaml"
+    
+  # 情感分析工具
+  sentiment_analyzer:
+    enabled: true
+    config_path: "../tools/sentiment_analyzer.yaml"
+    
+  # HTTP客户端（用于外部数据获取）
+  http_client:
+    enabled: true
+    config_path: "../tools/http_client.yaml"
+    
+  # 文本处理工具
+  text_processor:
+    enabled: true
+    config_path: "../tools/text_processor.yaml"
+
+# 性能配置
+performance:
+  max_concurrent_requests: 5
+  request_timeout: 60
+  cache_enabled: true
+  cache_ttl: 3600  # 1小时
+  
+# 日志配置
+logging:
+  level: "INFO"
+  include_trace: true
+  log_analysis_steps: true
+  log_data_sources: true
+  
+# 安全配置
+security:
+  data_anonymization: true
+  sensitive_data_masking: true
+  audit_trail: true

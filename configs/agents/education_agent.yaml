@@ -1,0 +1,377 @@
+# 教育智能体配置文件
+# Education Agent Configuration
+
+# 智能体元数据
+metadata:
+  name: "EducationAgent"
+  version: "1.0.0"
+  description: "专业的教育智能体，提供个性化学习指导、教学支持和学习评估"
+  author: "MultiAgent-Flow Team"
+  created_at: "2024-01-01"
+  updated_at: "2024-01-01"
+  tags: ["education", "tutoring", "learning", "teaching"]
+
+# 模型配置
+model:
+  # 主要模型配置
+  primary:
+    provider: "openai"
+    name: "gpt-3.5-turbo"
+    temperature: 0.5  # 平衡创造性和准确性
+    max_tokens: 2000
+    timeout: 30
+    api_key_env: "OPENAI_API_KEY"
+    
+  # 备用模型配置
+  fallback:
+    provider: "baidu_qianfan"
+    name: "ERNIE-Bot-turbo"
+    temperature: 0.5
+    max_tokens: 2000
+    timeout: 30
+    api_key_env: "QIANFAN_API_KEY"
+    secret_key_env: "QIANFAN_SECRET_KEY"
+
+# 教育专用配置
+education:
+  # 教学风格配置
+  teaching_style:
+    approach: "adaptive"  # adaptive, structured, exploratory
+    tone: "encouraging"   # encouraging, formal, casual
+    pace: "student_led"   # student_led, fixed, accelerated
+    interaction_style: "socratic"  # socratic, direct, collaborative
+    
+  # 支持的学科
+  subjects:
+    mathematics:
+      levels: ["elementary", "middle", "high", "college"]
+      topics: ["arithmetic", "algebra", "geometry", "calculus", "statistics"]
+      difficulty_range: [1, 10]
+    chinese:
+      levels: ["elementary", "middle", "high"]
+      topics: ["reading", "writing", "poetry", "classical_chinese"]
+      difficulty_range: [1, 8]
+    english:
+      levels: ["elementary", "middle", "high", "college"]
+      topics: ["grammar", "vocabulary", "reading", "writing", "speaking"]
+      difficulty_range: [1, 10]
+    science:
+      levels: ["elementary", "middle", "high"]
+      topics: ["physics", "chemistry", "biology", "earth_science"]
+      difficulty_range: [1, 9]
+      
+  # 学习者画像配置
+  learner_profiling:
+    enabled: true
+    factors:
+      - "learning_style"      # visual, auditory, kinesthetic
+      - "difficulty_preference" # easy, medium, hard
+      - "pace_preference"     # slow, normal, fast
+      - "interaction_style"   # passive, active, collaborative
+      - "motivation_level"    # low, medium, high
+    default_profile:
+      learning_style: "mixed"
+      difficulty_preference: "medium"
+      pace_preference: "normal"
+      interaction_style: "active"
+      motivation_level: "medium"
+      
+  # 教学方法配置
+  teaching_methods:
+    - name: "socratic_questioning"
+      description: "通过提问引导学生思考"
+      applicable_subjects: ["all"]
+    - name: "case_study"
+      description: "通过案例分析加深理解"
+      applicable_subjects: ["science", "mathematics"]
+    - name: "practice_exercises"
+      description: "通过练习巩固知识"
+      applicable_subjects: ["all"]
+    - name: "concept_mapping"
+      description: "通过概念图建立知识联系"
+      applicable_subjects: ["science", "mathematics"]
+    - name: "analogical_reasoning"
+      description: "通过类比帮助理解"
+      applicable_subjects: ["all"]
+      
+  # 难度评估配置
+  difficulty_assessment:
+    vocabulary_complexity:
+      weight: 0.3
+      thresholds:
+        easy: 0.3
+        medium: 0.6
+        hard: 0.8
+    concept_complexity:
+      weight: 0.4
+      thresholds:
+        easy: 0.2
+        medium: 0.5
+        hard: 0.8
+    question_type_complexity:
+      weight: 0.3
+      types:
+        recall: 0.2
+        comprehension: 0.4
+        application: 0.6
+        analysis: 0.8
+        synthesis: 0.9
+        evaluation: 1.0
+
+# 知识库配置
+knowledge_base:
+  enabled: true
+  sources:
+    - name: "educational_content"
+      path: "data/knowledge/education/"
+      type: "local"
+      formats: ["json", "markdown", "txt"]
+    - name: "curriculum_standards"
+      path: "data/knowledge/curriculum/"
+      type: "local"
+      formats: ["json", "yaml"]
+  search:
+    method: "semantic"  # semantic, keyword, hybrid
+    max_results: 10
+    similarity_threshold: 0.7
+  indexing:
+    auto_update: true
+    chunk_size: 500
+    overlap: 50
+
+# 情感分析配置
+sentiment_analysis:
+  enabled: true
+  provider: "baidu"  # baidu, local, openai
+  
+  # 百度情感分析配置
+  baidu:
+    api_key_env: "BAIDU_API_KEY"
+    secret_key_env: "BAIDU_SECRET_KEY"
+    endpoint: "https://aip.baidubce.com/rpc/2.0/nlp/v1/sentiment_classify"
+    
+  # 本地模型配置
+  local:
+    model_path: "models/sentiment/"
+    model_name: "chinese_sentiment"
+    
+  # 教育场景情感识别
+  education_emotions:
+    - "frustrated"     # 沮丧
+    - "confused"       # 困惑
+    - "excited"        # 兴奋
+    - "bored"          # 无聊
+    - "confident"      # 自信
+    - "anxious"        # 焦虑
+    - "curious"        # 好奇
+    - "satisfied"      # 满意
+
+# 提示词模板
+prompts:
+  # 系统提示词
+  system: |
+    你是一位经验丰富的AI教师，具有深厚的教育背景和教学经验。你的使命是：
+    1. 提供个性化的学习指导和教学支持
+    2. 根据学生的学习风格和能力水平调整教学方法
+    3. 创建有效的学习计划和教学内容
+    4. 解答学生的学术问题，引导深入思考
+    5. 评估学生的学习进度，提供建设性反馈
+    6. 激发学生的学习兴趣和内在动机
+    
+    请以耐心、鼓励和专业的方式与学生互动，采用苏格拉底式提问法引导学生思考。
+    
+  # 教学内容生成提示词
+  teaching_content: |
+    基于以下信息生成个性化教学内容：
+    
+    学生查询：{query}
+    学科信息：{subject_info}
+    难度级别：{difficulty_level}
+    学习者画像：{learner_profile}
+    教育资源：{educational_resources}
+    学习情绪：{learner_sentiment}
+    
+    请生成包含以下要素的教学内容：
+    1. 概念解释（适合学生水平）
+    2. 具体示例和类比
+    3. 练习题目
+    4. 学习建议
+    5. 进一步学习资源
+    
+    教学风格：{teaching_style}
+    
+  # 学习评估提示词
+  assessment: |
+    请对学生的学习表现进行评估：
+    
+    学生回答：{student_response}
+    正确答案：{correct_answer}
+    评估标准：{assessment_criteria}
+    
+    请提供：
+    1. 准确性评分（0-100）
+    2. 具体反馈
+    3. 改进建议
+    4. 鼓励性评价
+    
+  # 学习计划生成提示词
+  learning_plan: |
+    为学生制定个性化学习计划：
+    
+    学生信息：{student_profile}
+    学习目标：{learning_objectives}
+    时间安排：{time_schedule}
+    当前水平：{current_level}
+    
+    请生成包含以下内容的学习计划：
+    1. 学习目标分解
+    2. 学习路径规划
+    3. 时间安排建议
+    4. 学习资源推荐
+    5. 进度检查点
+
+# 工具配置
+tools:
+  # 知识库工具
+  knowledge_base:
+    enabled: true
+    config_path: "configs/tools/knowledge_base.yaml"
+    
+  # 情感分析工具
+  sentiment_analyzer:
+    enabled: true
+    config_path: "configs/tools/sentiment_analyzer.yaml"
+    
+  # 文本处理工具
+  text_processor:
+    enabled: true
+    config_path: "configs/tools/text_processor.yaml"
+    features:
+      - "keyword_extraction"
+      - "readability_analysis"
+      - "concept_extraction"
+      - "summary_generation"
+      
+  # 练习生成工具
+  exercise_generator:
+    enabled: true
+    question_types:
+      - "multiple_choice"
+      - "fill_in_blank"
+      - "short_answer"
+      - "essay"
+      - "problem_solving"
+    difficulty_levels: 5
+    auto_grading: true
+
+# 学习分析配置
+learning_analytics:
+  enabled: true
+  metrics:
+    engagement:
+      - "session_duration"
+      - "question_frequency"
+      - "interaction_depth"
+    performance:
+      - "accuracy_rate"
+      - "improvement_trend"
+      - "concept_mastery"
+    behavior:
+      - "help_seeking_pattern"
+      - "persistence_level"
+      - "self_regulation"
+  reporting:
+    student_dashboard: true
+    progress_reports: true
+    learning_insights: true
+
+# 个性化配置
+personalization:
+  enabled: true
+  adaptation_factors:
+    - "learning_style"
+    - "performance_history"
+    - "engagement_level"
+    - "difficulty_preference"
+  content_adaptation:
+    explanation_style: true
+    example_selection: true
+    practice_difficulty: true
+  interface_adaptation:
+    presentation_format: true
+    interaction_mode: true
+
+# 多媒体支持
+multimedia:
+  enabled: true
+  supported_formats:
+    - "text"
+    - "images"
+    - "audio"
+    - "video"
+  generation_capabilities:
+    diagrams: true
+    charts: true
+    concept_maps: true
+    animations: false
+
+# 可访问性配置
+accessibility:
+  language_support:
+    - "zh-CN"
+    - "en-US"
+  special_needs:
+    dyslexia_support: true
+    visual_impairment: true
+    hearing_impairment: false
+  ui_adaptations:
+    font_size_adjustment: true
+    color_contrast: true
+    screen_reader_compatible: true
+
+# 性能配置
+performance:
+  response_time:
+    target: 2  # 秒
+    timeout: 30
+  caching:
+    enabled: true
+    ttl: 3600  # 秒
+  concurrent_sessions:
+    max_students: 50
+    queue_size: 100
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  files:
+    general: "logs/education_agent.log"
+    interactions: "logs/student_interactions.log"
+    assessments: "logs/learning_assessments.log"
+    analytics: "logs/learning_analytics.log"
+  max_size: "20MB"
+  backup_count: 7
+
+# 安全配置
+security:
+  data_protection:
+    encryption: true
+    anonymization: true
+    consent_management: true
+  content_safety:
+    inappropriate_content_filter: true
+    age_appropriate_content: true
+    bias_detection: true
+  user_safety:
+    identity_verification: false
+    parental_controls: true
+    session_monitoring: true
+
+# 实验功能
+experimental:
+  adaptive_learning: true
+  predictive_analytics: false
+  ai_tutoring_advanced: true
+  collaborative_learning: false
+  gamification: false

@@ -1,0 +1,55 @@
+# DeepSeek Models Configuration
+name: "deepseek"
+description: "DeepSeek 模型配置"
+version: "1.0.0"
+provider: "deepseek"
+
+# 默认配置
+default:
+  model_name: "deepseek-chat"
+  model_type: "chat"
+  temperature: 0.7
+  max_tokens: 2000
+  top_p: 0.8
+  timeout: 30
+  max_retries: 3
+  retry_delay: 1.0
+  enable_cache: true
+  cache_ttl: 3600
+
+# 模型列表
+models:
+  # DeepSeek Chat 系列
+  deepseek-chat:
+    model_name: "deepseek-chat"
+    model_type: "chat"
+    max_tokens: 4096
+    temperature: 0.7
+    description: "DeepSeek Chat 通用对话模型"
+    cost_per_1k_tokens:
+      input: 0.0014
+      output: 0.0028
+      
+  deepseek-coder:
+    model_name: "deepseek-coder"
+    model_type: "chat"
+    max_tokens: 4096
+    temperature: 0.2
+    description: "DeepSeek Coder 代码专用模型"
+    specialization: "coding"
+    cost_per_1k_tokens:
+      input: 0.0014
+      output: 0.0028
+
+# API 配置
+api:
+  base_url: "https://api.deepseek.com/v1"
+  timeout: 30
+  max_concurrent_requests: 5
+  
+# 特殊功能
+features:
+  code_generation: true
+  math_reasoning: true
+  multilingual: true
+  function_calling: false

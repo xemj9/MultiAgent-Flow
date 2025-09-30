@@ -1,0 +1,185 @@
+# Customer Service Agent Configuration
+# 智能客服Agent配置文件
+agent:
+  name: "customer-service-agent"
+  description: "智能客服系统，提供专业的客户服务支持"
+  version: "1.0.0"
+  language: "zh-CN"
+  extends: "chinese_agent"  # 继承中文Agent配置
+
+# 客服专用配置
+customer_service:
+  # 服务类型
+  service_types:
+    - "产品咨询"
+    - "技术支持"
+    - "售后服务"
+    - "投诉处理"
+    - "账户问题"
+    
+  # 工作时间
+  working_hours:
+    start: "09:00"
+    end: "18:00"
+    timezone: "Asia/Shanghai"
+    
+  # 响应配置
+  response:
+    greeting: "您好！我是智能客服助手，很高兴为您服务。请问有什么可以帮助您的吗？"
+    closing: "感谢您的咨询，如果还有其他问题，请随时联系我们。祝您生活愉快！"
+    transfer_message: "正在为您转接人工客服，请稍候..."
+    
+  # 升级规则
+  escalation:
+    sentiment_threshold: -0.5  # 情感分数低于此值时升级
+    complexity_keywords:
+      - "投诉"
+      - "退款"
+      - "法律"
+      - "赔偿"
+    max_conversation_turns: 10
+
+# 知识库配置
+knowledge_base:
+  enabled: true
+  sources:
+    - type: "faq"
+      path: "data/knowledge/faq.json"
+      weight: 1.0
+    - type: "product_manual"
+      path: "data/knowledge/products/"
+      weight: 0.8
+    - type: "policy"
+      path: "data/knowledge/policies.json"
+      weight: 0.9
+      
+  # 搜索配置
+  search:
+    method: "semantic"  # semantic, keyword, hybrid
+    top_k: 5
+    similarity_threshold: 0.7
+    
+  # 索引配置
+  index:
+    type: "faiss"
+    dimension: 768
+    rebuild_interval: "24h"
+
+# 情感分析配置
+sentiment_analysis:
+  enabled: true
+  provider: "baidu"  # baidu, local, rule_based
+  
+  # 百度情感分析API配置
+  baidu:
+    api_key: "${BAIDU_API_KEY}"
+    secret_key: "${BAIDU_SECRET_KEY}"
+    
+  # 本地模型配置
+  local:
+    model_path: "models/sentiment/chinese_sentiment_model"
+    
+  # 规则配置
+  rules:
+    positive_keywords:
+      - "满意"
+      - "好的"
+      - "谢谢"
+      - "不错"
+    negative_keywords:
+      - "不满意"
+      - "问题"
+      - "投诉"
+      - "差劲"
+
+# 对话管理
+conversation:
+  # 会话配置
+  session:
+    timeout: 1800  # 30分钟
+    max_history: 20
+    
+  # 上下文管理
+  context:
+    enabled: true
+    max_turns: 10
+    include_sentiment: true
+    include_intent: true
+
+# 质量控制
+quality:
+  # 响应质量检查
+  response_check:
+    min_length: 10
+    max_length: 500
+    politeness_check: true
+    
+  # 满意度调查
+  satisfaction:
+    enabled: true
+    trigger_conditions:
+      - "conversation_end"
+      - "problem_resolved"
+    questions:
+      - "本次服务是否解决了您的问题？"
+      - "您对本次服务的满意度如何？（1-5分）"
+
+# 集成配置
+integrations:
+  # CRM系统
+  crm:
+    enabled: false
+    api_endpoint: "${CRM_API_ENDPOINT}"
+    api_key: "${CRM_API_KEY}"
+    
+  # 工单系统
+  ticketing:
+    enabled: false
+    system: "jira"  # jira, zendesk, custom
+    api_endpoint: "${TICKET_API_ENDPOINT}"
+    
+  # 通知系统
+  notifications:
+    email:
+      enabled: false
+      smtp_server: "${SMTP_SERVER}"
+      smtp_port: 587
+    webhook:
+      enabled: false
+      url: "${WEBHOOK_URL}"
+
+# 监控和分析
+monitoring:
+  # 指标收集
+  metrics:
+    - "response_time"
+    - "resolution_rate"
+    - "customer_satisfaction"
+    - "escalation_rate"
+    
+  # 报告配置
+  reporting:
+    daily_report: true
+    weekly_report: true
+    export_format: "json"
+    
+# 安全配置
+security:
+  # 数据脱敏
+  data_masking:
+    enabled: true
+    patterns:
+      - "phone_number"
+      - "email"
+      - "id_card"
+      
+  # 访问控制
+  access_control:
+    rate_limit: 100  # 每分钟请求数
+    ip_whitelist: []
+    
+# 开发和调试
+development:
+  debug_mode: false
+  log_conversations: true
+  mock_external_apis: false

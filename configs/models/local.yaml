@@ -1,0 +1,115 @@
+# Local Models Configuration
+name: "local"
+description: "本地部署模型配置"
+version: "1.0.0"
+provider: "local"
+
+# 默认配置
+default:
+  model_name: "chatglm3-6b"
+  model_type: "chat"
+  temperature: 0.7
+  max_tokens: 2000
+  top_p: 0.8
+  timeout: 60
+  max_retries: 2
+  retry_delay: 2.0
+  enable_cache: true
+  cache_ttl: 1800
+
+# 模型列表
+models:
+  # ChatGLM 系列
+  chatglm3-6b:
+    model_name: "chatglm3-6b"
+    model_type: "chat"
+    model_path: "models/chatglm3-6b"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "ChatGLM3-6B 中文对话模型"
+    hardware_requirements:
+      gpu_memory: "13GB"
+      cpu_cores: 4
+      ram: "16GB"
+    supports_chinese: true
+    
+  chatglm2-6b:
+    model_name: "chatglm2-6b"
+    model_type: "chat"
+    model_path: "models/chatglm2-6b"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "ChatGLM2-6B 中文对话模型"
+    hardware_requirements:
+      gpu_memory: "13GB"
+      cpu_cores: 4
+      ram: "16GB"
+    supports_chinese: true
+
+  # Baichuan 系列
+  baichuan2-7b:
+    model_name: "baichuan2-7b-chat"
+    model_type: "chat"
+    model_path: "models/baichuan2-7b-chat"
+    max_tokens: 4096
+    temperature: 0.7
+    description: "百川2-7B 中文大模型"
+    hardware_requirements:
+      gpu_memory: "15GB"
+      cpu_cores: 4
+      ram: "16GB"
+    supports_chinese: true
+    
+  # Qwen 系列
+  qwen-7b:
+    model_name: "qwen-7b-chat"
+    model_type: "chat"
+    model_path: "models/qwen-7b-chat"
+    max_tokens: 2048
+    temperature: 0.7
+    description: "通义千问-7B 中文模型"
+    hardware_requirements:
+      gpu_memory: "15GB"
+      cpu_cores: 4
+      ram: "16GB"
+    supports_chinese: true
+
+# 服务器配置
+server:
+  host: "localhost"
+  port: 8000
+  workers: 1
+  max_concurrent_requests: 4
+  
+# 硬件配置
+hardware:
+  device: "cuda"  # cuda, cpu, mps
+  precision: "fp16"  # fp32, fp16, int8, int4
+  max_memory_usage: 0.8
+  
+# 推理配置
+inference:
+  batch_size: 1
+  max_new_tokens: 2000
+  do_sample: true
+  num_beams: 1
+  early_stopping: true
+  
+# 量化配置
+quantization:
+  enabled: false
+  method: "gptq"  # gptq, bnb, awq
+  bits: 4
+  
+# 缓存配置
+cache:
+  enabled: true
+  max_size: 1000
+  ttl: 1800
+  
+# 监控配置
+monitoring:
+  enabled: true
+  metrics_port: 8001
+  log_requests: true
+  performance_tracking: true

@@ -1,0 +1,110 @@
+# OpenAI Models Configuration
+name: "openai"
+description: "OpenAI API模型配置"
+version: "1.0.0"
+provider: "openai"
+
+# 默认配置
+default:
+  model_name: "gpt-3.5-turbo"
+  model_type: "chat"
+  temperature: 0.7
+  max_tokens: 2000
+  top_p: 1.0
+  frequency_penalty: 0.0
+  presence_penalty: 0.0
+  timeout: 30
+  max_retries: 3
+  retry_delay: 1.0
+  enable_cache: true
+  cache_ttl: 3600
+
+# 模型列表
+models:
+  # GPT-4 系列
+  gpt-4:
+    model_name: "gpt-4"
+    model_type: "chat"
+    max_tokens: 8192
+    temperature: 0.7
+    description: "GPT-4 最强大的模型"
+    cost_per_1k_tokens:
+      input: 0.03
+      output: 0.06
+    
+  gpt-4-turbo:
+    model_name: "gpt-4-turbo-preview"
+    model_type: "chat"
+    max_tokens: 4096
+    temperature: 0.7
+    description: "GPT-4 Turbo 更快更便宜"
+    cost_per_1k_tokens:
+      input: 0.01
+      output: 0.03
+      
+  gpt-4-vision:
+    model_name: "gpt-4-vision-preview"
+    model_type: "chat"
+    max_tokens: 4096
+    temperature: 0.7
+    description: "GPT-4 Vision 支持图像理解"
+    supports_vision: true
+    cost_per_1k_tokens:
+      input: 0.01
+      output: 0.03
+
+  # GPT-3.5 系列
+  gpt-3.5-turbo:
+    model_name: "gpt-3.5-turbo"
+    model_type: "chat"
+    max_tokens: 4096
+    temperature: 0.7
+    description: "GPT-3.5 Turbo 性价比最高"
+    cost_per_1k_tokens:
+      input: 0.0015
+      output: 0.002
+      
+  gpt-3.5-turbo-16k:
+    model_name: "gpt-3.5-turbo-16k"
+    model_type: "chat"
+    max_tokens: 16384
+    temperature: 0.7
+    description: "GPT-3.5 Turbo 16K 上下文版本"
+    cost_per_1k_tokens:
+      input: 0.003
+      output: 0.004
+
+  # Embedding 模型
+  text-embedding-ada-002:
+    model_name: "text-embedding-ada-002"
+    model_type: "embedding"
+    max_tokens: 8191
+    description: "OpenAI 嵌入模型"
+    embedding_dimension: 1536
+    cost_per_1k_tokens:
+      input: 0.0001
+
+# API 配置
+api:
+  base_url: "https://api.openai.com/v1"
+  timeout: 30
+  max_concurrent_requests: 5
+  rate_limit:
+    requests_per_minute: 3500
+    tokens_per_minute: 90000
+
+# 错误处理
+error_handling:
+  max_retries: 3
+  retry_delay: 1.0
+  exponential_backoff: true
+  retry_on_errors:
+    - "rate_limit_exceeded"
+    - "server_error"
+    - "timeout"
+
+# 安全配置
+security:
+  content_filter: true
+  moderation_check: true
+  pii_detection: false

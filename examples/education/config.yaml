@@ -1,0 +1,328 @@
+# 教育智能体配置文件
+# Education Agent Configuration
+
+# 应用配置
+app:
+  name: "education-demo"
+  version: "1.0.0"
+  description: "教育智能体演示"
+  debug: true
+
+# 智能体配置
+agent:
+  type: "education"
+  name: "AI教师"
+  description: "专业的教育智能体，提供个性化学习指导和教学支持"
+  
+  # 模型配置
+  model:
+    provider: "openai"  # openai, baidu_qianfan, baidu_aip
+    name: "gpt-3.5-turbo"
+    temperature: 0.5  # 平衡创造性和准确性
+    max_tokens: 2000
+    timeout: 30
+    
+  # 系统提示
+  system_prompt: |
+    你是一位经验丰富的AI教师，具有深厚的教育背景和教学经验。你的使命是：
+    1. 提供个性化的学习指导
+    2. 创建有效的学习计划
+    3. 解答学生的学术问题
+    4. 评估学生的学习进度
+    5. 激发学生的学习兴趣
+    
+    请以耐心、鼓励和专业的方式与学生互动。
+
+# 教学配置
+teaching:
+  # 教学风格
+  style:
+    approach: "adaptive"  # adaptive, structured, exploratory
+    tone: "encouraging"   # encouraging, formal, casual
+    pace: "student_led"   # student_led, fixed, accelerated
+    
+  # 学科支持
+  subjects:
+    - name: "数学"
+      levels: ["小学", "初中", "高中", "大学"]
+      specialties: ["代数", "几何", "微积分", "统计"]
+    - name: "语文"
+      levels: ["小学", "初中", "高中"]
+      specialties: ["阅读理解", "写作", "古诗词", "文言文"]
+    - name: "英语"
+      levels: ["小学", "初中", "高中", "大学"]
+      specialties: ["语法", "词汇", "阅读", "写作", "口语"]
+    - name: "科学"
+      levels: ["小学", "初中", "高中"]
+      specialties: ["物理", "化学", "生物", "地理"]
+      
+  # 教学方法
+  methods:
+    - "苏格拉底式提问"
+    - "案例分析"
+    - "实践练习"
+    - "概念图"
+    - "类比解释"
+
+# 学生管理
+student_management:
+  # 学生档案
+  profiles:
+    enabled: true
+    data_path: "data/students/"
+    fields:
+      - "name"
+      - "age"
+      - "grade_level"
+      - "learning_style"
+      - "strengths"
+      - "weaknesses"
+      - "interests"
+      - "goals"
+      
+  # 学习追踪
+  tracking:
+    enabled: true
+    metrics:
+      - "session_duration"
+      - "questions_asked"
+      - "problems_solved"
+      - "accuracy_rate"
+      - "improvement_rate"
+    
+  # 个性化
+  personalization:
+    enabled: true
+    factors:
+      - "learning_style"
+      - "difficulty_preference"
+      - "topic_interests"
+      - "performance_history"
+
+# 课程内容
+curriculum:
+  # 内容库
+  content_library:
+    path: "../../data/knowledge/education/"
+    formats:
+      - "markdown"
+      - "json"
+      - "pdf"
+    categories:
+      - "lessons"
+      - "exercises"
+      - "assessments"
+      - "resources"
+      
+  # 课程结构
+  structure:
+    units:
+      enabled: true
+      progression: "sequential"  # sequential, flexible, mastery_based
+    lessons:
+      duration: 30  # 分钟
+      components:
+        - "introduction"
+        - "explanation"
+        - "examples"
+        - "practice"
+        - "summary"
+        
+  # 难度调整
+  difficulty:
+    adaptive: true
+    levels: ["beginner", "intermediate", "advanced", "expert"]
+    adjustment_criteria:
+      - "success_rate"
+      - "response_time"
+      - "help_requests"
+
+# 评估系统
+assessment:
+  # 评估类型
+  types:
+    - name: "形成性评估"
+      frequency: "continuous"
+      weight: 0.4
+    - name: "总结性评估"
+      frequency: "unit_end"
+      weight: 0.6
+      
+  # 评分标准
+  grading:
+    scale: "percentage"  # percentage, letter, points
+    passing_score: 70
+    mastery_threshold: 85
+    
+  # 反馈
+  feedback:
+    immediate: true
+    detailed: true
+    constructive: true
+    personalized: true
+
+# 学习分析
+analytics:
+  # 学习数据
+  learning_data:
+    collection: true
+    privacy_compliant: true
+    retention_period: 365  # 天
+    
+  # 分析指标
+  metrics:
+    engagement:
+      - "session_frequency"
+      - "time_on_task"
+      - "interaction_rate"
+    performance:
+      - "accuracy_trends"
+      - "speed_improvement"
+      - "concept_mastery"
+    behavior:
+      - "help_seeking"
+      - "persistence"
+      - "self_regulation"
+      
+  # 报告
+  reporting:
+    student_dashboard: true
+    progress_reports: true
+    parent_notifications: true
+    teacher_insights: true
+
+# 工具集成
+tools:
+  # 知识库
+  knowledge_base:
+    enabled: true
+    educational_content: true
+    reference_materials: true
+    multimedia_support: true
+    
+  # 文本处理
+  text_processor:
+    enabled: true
+    readability_analysis: true
+    concept_extraction: true
+    summary_generation: true
+    
+  # 练习生成
+  exercise_generator:
+    enabled: true
+    question_types:
+      - "multiple_choice"
+      - "fill_in_blank"
+      - "short_answer"
+      - "essay"
+    difficulty_levels: 5
+    auto_grading: true
+
+# 互动功能
+interaction:
+  # 对话管理
+  conversation:
+    context_awareness: true
+    multi_turn_support: true
+    clarification_requests: true
+    
+  # 提问引导
+  questioning:
+    socratic_method: true
+    leading_questions: true
+    concept_probing: true
+    
+  # 鼓励机制
+  motivation:
+    positive_reinforcement: true
+    achievement_badges: true
+    progress_celebrations: true
+    goal_setting: true
+
+# 多媒体支持
+multimedia:
+  # 内容类型
+  supported_formats:
+    - "text"
+    - "images"
+    - "audio"
+    - "video"
+    - "interactive"
+    
+  # 生成能力
+  generation:
+    diagrams: true
+    charts: true
+    animations: false
+    simulations: false
+
+# 可访问性
+accessibility:
+  # 语言支持
+  languages:
+    - "zh-CN"
+    - "en-US"
+  
+  # 特殊需求
+  special_needs:
+    dyslexia_support: true
+    visual_impairment: true
+    hearing_impairment: false
+    
+  # 界面适配
+  ui_adaptations:
+    font_size_adjustment: true
+    color_contrast: true
+    screen_reader_compatible: true
+
+# 安全与隐私
+security:
+  # 数据保护
+  data_protection:
+    encryption: true
+    anonymization: true
+    consent_management: true
+    
+  # 内容安全
+  content_safety:
+    inappropriate_content_filter: true
+    age_appropriate_content: true
+    bias_detection: true
+    
+  # 用户安全
+  user_safety:
+    identity_verification: false
+    parental_controls: true
+    session_monitoring: true
+
+# 性能配置
+performance:
+  # 响应优化
+  response:
+    target_time: 2  # 秒
+    caching: true
+    preloading: true
+    
+  # 资源管理
+  resources:
+    max_concurrent_students: 50
+    memory_optimization: true
+    bandwidth_optimization: true
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  files:
+    general: "logs/education.log"
+    interactions: "logs/student_interactions.log"
+    assessments: "logs/assessments.log"
+  max_size: "20MB"
+  backup_count: 7
+  
+# 实验功能
+experimental:
+  ai_tutoring: true
+  adaptive_learning: true
+  predictive_analytics: false
+  vr_integration: false

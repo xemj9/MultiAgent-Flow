@@ -1,0 +1,181 @@
+# HTTP Client Tool Configuration
+# HTTP客户端工具配置文件
+tool:
+  name: "http_client"
+  description: "HTTP客户端工具，支持异步请求、重试机制和网页抓取"
+  version: "1.0.0"
+  type: "network"
+
+# 基础配置
+basic:
+  # 超时配置
+  timeout: 30  # 秒
+  connect_timeout: 10  # 连接超时
+  read_timeout: 30     # 读取超时
+  
+  # 重试配置
+  max_retries: 3
+  retry_delay: 1.0  # 秒
+  retry_backoff: 2.0  # 指数退避因子
+  
+  # 连接池配置
+  connection_pool:
+    limit: 100           # 总连接数限制
+    limit_per_host: 30   # 每个主机连接数限制
+    keepalive_timeout: 30
+    enable_cleanup_closed: true
+
+# 请求头配置
+headers:
+  default:
+    User-Agent: "MultiAgent-Flow/1.0.0"
+    Accept: "application/json, text/plain, */*"
+    Accept-Language: "zh-CN,zh;q=0.9,en;q=0.8"
+    Accept-Encoding: "gzip, deflate, br"
+    Connection: "keep-alive"
+    
+  # 自定义请求头
+  custom: {}
+
+# 代理配置
+proxy:
+  enabled: false
+  http_proxy: "${HTTP_PROXY:}"
+  https_proxy: "${HTTPS_PROXY:}"
+  no_proxy: "${NO_PROXY:localhost,127.0.0.1}"
+
+# SSL/TLS配置
+ssl:
+  verify: true
+  cert_file: ""
+  key_file: ""
+  ca_bundle: ""
+
+# 网页抓取配置
+scraping:
+  # 解析配置
+  parsing:
+    default_encoding: "utf-8"
+    auto_detect_encoding: true
+    remove_scripts: true
+    remove_styles: true
+    extract_text_only: false
+    
+  # 内容过滤
+  content_filter:
+    min_content_length: 100
+    max_content_length: 1048576  # 1MB
+    allowed_content_types:
+      - "text/html"
+      - "text/plain"
+      - "application/json"
+      - "application/xml"
+      
+  # 链接提取
+  link_extraction:
+    extract_links: true
+    absolute_urls: true
+    filter_external: false
+    
+# 缓存配置
+caching:
+  enabled: true
+  backend: "memory"  # memory, redis, file
+  
+  # 内存缓存
+  memory:
+    max_size: 1000
+    ttl: 1800  # 30分钟
+    
+  # 缓存策略
+  strategy:
+    cache_get_requests: true
+    cache_post_requests: false
+    cache_by_headers: true
+    ignore_query_params: []
+
+# 速率限制
+rate_limiting:
+  enabled: true
+  requests_per_second: 10
+  requests_per_minute: 300
+  requests_per_hour: 5000
+  
+  # 域名特定限制
+  domain_limits: {}
+
+# 错误处理
+error_handling:
+  # HTTP状态码处理
+  status_codes:
+    retry_on: [429, 502, 503, 504]
+    ignore_on: [404, 401, 403]
+    
+  # 异常处理
+  exceptions:
+    timeout_retry: true
+    connection_retry: true
+    dns_retry: false
+    
+# 监控配置
+monitoring:
+  # 指标收集
+  metrics:
+    enabled: true
+    collection_interval: 60
+    
+    # 收集指标
+    collect:
+      - "request_count"
+      - "request_latency"
+      - "success_rate"
+      - "error_rate"
+      - "cache_hit_rate"
+      
+  # 日志配置
+  logging:
+    level: "INFO"
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file: "logs/http_client.log"
+    max_size: "20MB"
+    backup_count: 3
+    
+    # 请求日志
+    request_logging:
+      enabled: true
+      log_headers: false
+      log_body: false
+      max_body_size: 1024
+
+# 安全配置
+security:
+  # 请求验证
+  validation:
+    validate_urls: true
+    allowed_schemes: ["http", "https"]
+    blocked_domains: []
+    blocked_ips: ["127.0.0.1", "localhost"]
+    
+  # 数据保护
+  data_protection:
+    mask_sensitive_headers: true
+    sensitive_headers:
+      - "Authorization"
+      - "Cookie"
+      - "X-API-Key"
+      
+# 开发配置
+development:
+  debug_mode: false
+  mock_responses: false
+  log_requests: true
+  log_responses: false
+  
+  # 测试配置
+  test_endpoints:
+    - url: "https://httpbin.org/get"
+      method: "GET"
+      expected_status: 200
+    - url: "https://httpbin.org/post"
+      method: "POST"
+      expected_status: 200

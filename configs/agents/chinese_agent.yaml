@@ -1,0 +1,91 @@
+# Chinese Agent Configuration
+# 中文智能体配置文件
+agent:
+  name: "chinese-agent"
+  description: "专为中文场景优化的智能体"
+  version: "1.0.0"
+  language: "zh-CN"
+  
+# 模型配置
+model:
+  provider: "baidu"  # 百度文心一言
+  model_name: "ernie-bot-turbo"
+  api_key: "${BAIDU_API_KEY}"
+  secret_key: "${BAIDU_SECRET_KEY}"
+  temperature: 0.7
+  max_tokens: 2048
+  top_p: 0.8
+  
+  # 备用模型配置
+  fallback:
+    provider: "openai"
+    model_name: "gpt-3.5-turbo"
+    api_key: "${OPENAI_API_KEY}"
+    temperature: 0.7
+    max_tokens: 2048
+
+# 中文处理配置
+chinese:
+  # 文本预处理
+  preprocessing:
+    normalize_punctuation: true
+    convert_traditional: false  # 是否转换繁体字为简体字
+    remove_extra_spaces: true
+    
+  # 分词配置
+  tokenization:
+    engine: "jieba"
+    user_dict_path: "configs/dicts/user_dict.txt"
+    stop_words_path: "configs/dicts/stop_words.txt"
+    
+  # 关键词提取
+  keyword_extraction:
+    method: "textrank"
+    topk: 10
+    window_size: 5
+
+# 提示词模板
+prompts:
+  system_template: |
+    你是一个专业的中文AI助手，具备以下特点：
+    1. 使用标准的现代汉语进行交流
+    2. 理解中文语境和文化背景
+    3. 能够处理各种中文表达方式和习惯用语
+    4. 回答准确、有用且符合中文表达习惯
+    
+    请根据用户的问题提供专业、准确的回答。
+    
+  user_template: |
+    用户问题：{query}
+    
+    请提供详细的回答：
+    
+  response_template: |
+    基于您的问题，我的回答如下：
+    
+    {response}
+    
+    如果您还有其他问题，请随时告诉我。
+
+# 输出配置
+output:
+  format: "markdown"
+  max_length: 1000
+  include_confidence: true
+  language_check: true
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/chinese_agent.log"
+  max_size: "10MB"
+  backup_count: 5
+
+# 性能配置
+performance:
+  timeout: 30
+  retry_times: 3
+  concurrent_requests: 5
+  cache_enabled: true
+  cache_ttl: 3600  # 1小时

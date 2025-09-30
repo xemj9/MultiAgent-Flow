@@ -1,0 +1,266 @@
+# Knowledge Base Tool Configuration
+# 知识库工具配置文件
+tool:
+  name: "knowledge_base"
+  description: "智能知识库工具，支持多源知识存储和语义检索"
+  version: "1.0.0"
+  type: "retrieval"
+  
+# 数据源配置
+data_sources:
+  # FAQ数据源
+  faq:
+    enabled: true
+    type: "json"
+    path: "data/knowledge/faq.json"
+    encoding: "utf-8"
+    weight: 1.0
+    refresh_interval: "1h"
+    
+    # FAQ特定配置
+    structure:
+      question_field: "question"
+      answer_field: "answer"
+      category_field: "category"
+      tags_field: "tags"
+      
+  # 产品手册数据源
+  product_manual:
+    enabled: true
+    type: "directory"
+    path: "data/knowledge/products/"
+    file_patterns:
+      - "*.md"
+      - "*.txt"
+      - "*.pdf"
+    encoding: "utf-8"
+    weight: 0.8
+    refresh_interval: "6h"
+    
+    # 文档处理配置
+    processing:
+      chunk_size: 500
+      chunk_overlap: 50
+      extract_metadata: true
+      
+  # 政策文档数据源
+  policy:
+    enabled: true
+    type: "json"
+    path: "data/knowledge/policies.json"
+    encoding: "utf-8"
+    weight: 0.9
+    refresh_interval: "12h"
+    
+  # 外部API数据源
+  external_api:
+    enabled: false
+    type: "api"
+    endpoint: "${EXTERNAL_KB_API}"
+    api_key: "${EXTERNAL_KB_KEY}"
+    timeout: 10
+    weight: 0.6
+
+# 向量化配置
+vectorization:
+  # 嵌入模型配置
+  embedding:
+    provider: "baidu"  # baidu, openai, local
+    model_name: "ernie-text-embedding"
+    api_key: "${BAIDU_API_KEY}"
+    secret_key: "${BAIDU_SECRET_KEY}"
+    dimension: 768
+    batch_size: 32
+    
+    # 备用嵌入模型
+    fallback:
+      provider: "local"
+      model_path: "models/embeddings/chinese_embedding_model"
+      dimension: 768
+      
+  # 文本预处理
+  preprocessing:
+    # 中文处理
+    chinese:
+      normalize_punctuation: true
+      remove_extra_spaces: true
+      convert_traditional: false
+      
+    # 通用处理
+    general:
+      lowercase: true
+      remove_urls: true
+      remove_emails: true
+      min_length: 10
+      max_length: 2000
+
+# 索引配置
+indexing:
+  # 向量索引
+  vector_index:
+    type: "faiss"  # faiss, annoy, hnswlib
+    metric: "cosine"  # cosine, euclidean, dot_product
+    
+    # FAISS特定配置
+    faiss:
+      index_type: "IVF"  # Flat, IVF, HNSW
+      nlist: 100
+      nprobe: 10
+      
+  # 全文索引
+  text_index:
+    enabled: true
+    type: "elasticsearch"  # elasticsearch, whoosh, sqlite
+    
+    # Elasticsearch配置
+    elasticsearch:
+      host: "${ES_HOST:localhost}"
+      port: "${ES_PORT:9200}"
+      index_name: "knowledge_base"
+      
+  # 索引更新
+  update:
+    mode: "incremental"  # full, incremental
+    schedule: "0 2 * * *"  # 每天凌晨2点
+    auto_rebuild: true
+    backup_enabled: true
+
+# 检索配置
+retrieval:
+  # 搜索策略
+  search:
+    method: "hybrid"  # semantic, keyword, hybrid
+    
+    # 语义搜索配置
+    semantic:
+      top_k: 10
+      similarity_threshold: 0.7
+      rerank_enabled: true
+      
+    # 关键词搜索配置
+    keyword:
+      top_k: 5
+      fuzzy_enabled: true
+      boost_exact_match: 2.0
+      
+    # 混合搜索配置
+    hybrid:
+      semantic_weight: 0.7
+      keyword_weight: 0.3
+      fusion_method: "rrf"  # rrf, linear, max
+      
+  # 结果过滤
+  filtering:
+    # 相似度过滤
+    similarity_filter:
+      enabled: true
+      min_score: 0.5
+      
+    # 内容过滤
+    content_filter:
+      enabled: true
+      min_length: 20
+      max_length: 1000
+      
+    # 重复过滤
+    deduplication:
+      enabled: true
+      threshold: 0.9
+      
+  # 结果排序
+  ranking:
+    factors:
+      - name: "similarity"
+        weight: 0.4
+      - name: "source_weight"
+        weight: 0.3
+      - name: "freshness"
+        weight: 0.2
+      - name: "popularity"
+        weight: 0.1
+
+# 缓存配置
+caching:
+  enabled: true
+  backend: "redis"  # redis, memory, file
+  
+  # Redis配置
+  redis:
+    host: "${REDIS_HOST:localhost}"
+    port: "${REDIS_PORT:6379}"
+    db: 0
+    password: "${REDIS_PASSWORD:}"
+    
+  # 缓存策略
+  strategy:
+    query_cache:
+      enabled: true
+      ttl: 3600  # 1小时
+      max_size: 1000
+      
+    result_cache:
+      enabled: true
+      ttl: 1800  # 30分钟
+      max_size: 500
+
+# 监控配置
+monitoring:
+  # 性能指标
+  metrics:
+    enabled: true
+    collection_interval: 60  # 秒
+    
+    # 收集的指标
+    collect:
+      - "query_count"
+      - "query_latency"
+      - "hit_rate"
+      - "index_size"
+      - "memory_usage"
+      
+  # 日志配置
+  logging:
+    level: "INFO"
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file: "logs/knowledge_base.log"
+    max_size: "50MB"
+    backup_count: 5
+    
+  # 告警配置
+  alerts:
+    enabled: true
+    thresholds:
+      query_latency: 5.0  # 秒
+      error_rate: 0.05    # 5%
+      memory_usage: 0.8   # 80%
+
+# 安全配置
+security:
+  # 访问控制
+  access_control:
+    enabled: true
+    rate_limit: 1000  # 每小时
+    ip_whitelist: []
+    
+  # 数据加密
+  encryption:
+    enabled: false
+    algorithm: "AES-256"
+    key: "${ENCRYPTION_KEY}"
+    
+  # 审计日志
+  audit:
+    enabled: true
+    log_queries: true
+    log_results: false
+    retention_days: 90
+
+# 开发配置
+development:
+  debug_mode: false
+  mock_data: false
+  profiling_enabled: false
+  test_queries:
+    - "产品价格是多少？"
+    - "如何申请退款？"
+    - "技术支持联系方式"

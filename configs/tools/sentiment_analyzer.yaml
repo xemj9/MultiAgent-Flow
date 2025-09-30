@@ -1,0 +1,315 @@
+# Sentiment Analyzer Tool Configuration
+# 情感分析工具配置文件
+tool:
+  name: "sentiment_analyzer"
+  description: "中文情感分析工具，支持多种分析方法和情感维度"
+  version: "1.0.0"
+  type: "analysis"
+
+# 分析方法配置
+analysis_methods:
+  # 主要分析方法
+  primary_method: "baidu"  # baidu, local, rule_based, hybrid
+  
+  # 百度情感分析API
+  baidu:
+    enabled: true
+    api_key: "${BAIDU_API_KEY}"
+    secret_key: "${BAIDU_SECRET_KEY}"
+    endpoint: "https://aip.baidubce.com/rpc/2.0/nlp/v1/sentiment_classify"
+    timeout: 10
+    retry_times: 3
+    
+    # 请求配置
+    request:
+      batch_size: 10
+      rate_limit: 100  # 每分钟
+      
+  # 本地模型
+  local:
+    enabled: true
+    model_path: "models/sentiment/chinese_sentiment_model"
+    tokenizer_path: "models/sentiment/tokenizer"
+    device: "cpu"  # cpu, cuda
+    batch_size: 32
+    
+    # 模型配置
+    model_config:
+      max_length: 512
+      num_labels: 3  # 正面、负面、中性
+      confidence_threshold: 0.6
+      
+  # 规则方法
+  rule_based:
+    enabled: true
+    
+    # 情感词典
+    lexicons:
+      positive_words: "data/lexicons/positive_words.txt"
+      negative_words: "data/lexicons/negative_words.txt"
+      degree_words: "data/lexicons/degree_words.txt"
+      negation_words: "data/lexicons/negation_words.txt"
+      
+    # 规则权重
+    weights:
+      positive_word: 1.0
+      negative_word: -1.0
+      degree_modifier: 1.5
+      negation_modifier: -1.0
+      
+  # 混合方法
+  hybrid:
+    enabled: false
+    methods:
+      - name: "baidu"
+        weight: 0.5
+      - name: "local"
+        weight: 0.3
+      - name: "rule_based"
+        weight: 0.2
+    fusion_strategy: "weighted_average"
+
+# 文本预处理
+preprocessing:
+  # 清理配置
+  cleaning:
+    remove_urls: true
+    remove_emails: true
+    remove_phone_numbers: true
+    remove_extra_spaces: true
+    normalize_punctuation: true
+    
+  # 中文处理
+  chinese:
+    convert_traditional: false
+    remove_english: false
+    segment_sentences: true
+    
+  # 长度限制
+  length:
+    min_length: 5
+    max_length: 1000
+    truncate_method: "tail"  # head, tail, middle
+
+# 情感维度配置
+sentiment_dimensions:
+  # 基础情感
+  basic:
+    enabled: true
+    labels:
+      - name: "positive"
+        threshold: 0.6
+        description: "正面情感"
+      - name: "negative"
+        threshold: -0.6
+        description: "负面情感"
+      - name: "neutral"
+        threshold: 0.0
+        description: "中性情感"
+        
+  # 细粒度情感
+  fine_grained:
+    enabled: false
+    labels:
+      - name: "joy"
+        description: "喜悦"
+      - name: "anger"
+        description: "愤怒"
+      - name: "sadness"
+        description: "悲伤"
+      - name: "fear"
+        description: "恐惧"
+      - name: "surprise"
+        description: "惊讶"
+      - name: "disgust"
+        description: "厌恶"
+
+# 输出配置
+output:
+  # 结果格式
+  format:
+    include_score: true
+    include_confidence: true
+    include_label: true
+    include_explanation: false
+    
+  # 分数范围
+  score_range:
+    min: -1.0
+    max: 1.0
+    precision: 3
+    
+  # 置信度配置
+  confidence:
+    min_threshold: 0.5
+    high_confidence: 0.8
+    low_confidence: 0.6
+
+# 批处理配置
+batch_processing:
+  enabled: true
+  batch_size: 50
+  max_concurrent: 5
+  timeout_per_batch: 30
+  
+  # 错误处理
+  error_handling:
+    skip_on_error: true
+    max_retries: 2
+    fallback_method: "rule_based"
+
+# 缓存配置
+caching:
+  enabled: true
+  backend: "memory"  # memory, redis, file
+  
+  # 内存缓存
+  memory:
+    max_size: 10000
+    ttl: 3600  # 1小时
+    
+  # Redis缓存
+  redis:
+    host: "${REDIS_HOST:localhost}"
+    port: "${REDIS_PORT:6379}"
+    db: 1
+    ttl: 7200  # 2小时
+
+# 性能优化
+performance:
+  # 并发配置
+  concurrency:
+    max_workers: 4
+    queue_size: 1000
+    
+  # 超时配置
+  timeouts:
+    api_timeout: 10
+    model_timeout: 30
+    total_timeout: 60
+    
+  # 内存管理
+  memory:
+    max_memory_usage: "1GB"
+    gc_threshold: 0.8
+
+# 质量控制
+quality_control:
+  # 结果验证
+  validation:
+    enabled: true
+    cross_validation: false
+    consistency_check: true
+    
+  # 异常检测
+  anomaly_detection:
+    enabled: true
+    score_deviation_threshold: 2.0
+    confidence_threshold: 0.3
+    
+  # 人工审核
+  human_review:
+    enabled: false
+    sample_rate: 0.1
+    review_threshold: 0.5
+
+# 监控配置
+monitoring:
+  # 指标收集
+  metrics:
+    enabled: true
+    collection_interval: 60
+    
+    # 收集指标
+    collect:
+      - "analysis_count"
+      - "analysis_latency"
+      - "accuracy_score"
+      - "api_error_rate"
+      - "cache_hit_rate"
+      
+  # 日志配置
+  logging:
+    level: "INFO"
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file: "logs/sentiment_analyzer.log"
+    max_size: "20MB"
+    backup_count: 3
+    
+  # 告警配置
+  alerts:
+    enabled: true
+    thresholds:
+      error_rate: 0.1      # 10%
+      latency: 5.0         # 5秒
+      accuracy: 0.7        # 70%
+
+# 数据管理
+data_management:
+  # 训练数据
+  training_data:
+    path: "data/sentiment/training/"
+    format: "json"
+    validation_split: 0.2
+    
+  # 测试数据
+  test_data:
+    path: "data/sentiment/test/"
+    format: "json"
+    
+  # 数据增强
+  augmentation:
+    enabled: false
+    methods:
+      - "synonym_replacement"
+      - "back_translation"
+    augmentation_ratio: 0.1
+
+# 模型管理
+model_management:
+  # 模型版本
+  versioning:
+    enabled: true
+    current_version: "1.0.0"
+    model_registry: "local"  # local, mlflow, wandb
+    
+  # 模型更新
+  updates:
+    auto_update: false
+    update_schedule: "0 3 * * 0"  # 每周日凌晨3点
+    backup_before_update: true
+    
+  # A/B测试
+  ab_testing:
+    enabled: false
+    traffic_split: 0.1
+    metrics_to_track:
+      - "accuracy"
+      - "latency"
+      - "user_satisfaction"
+
+# 安全配置
+security:
+  # 数据隐私
+  privacy:
+    anonymize_text: false
+    remove_personal_info: true
+    data_retention_days: 30
+    
+  # 访问控制
+  access_control:
+    rate_limit: 500  # 每小时
+    ip_whitelist: []
+    require_auth: false
+
+# 开发配置
+development:
+  debug_mode: false
+  mock_responses: false
+  test_cases:
+    - text: "这个产品真的很棒！"
+      expected_sentiment: "positive"
+    - text: "服务态度太差了"
+      expected_sentiment: "negative"
+    - text: "还可以吧"
+      expected_sentiment: "neutral"

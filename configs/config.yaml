@@ -1,0 +1,44 @@
+# MultiAgent-Flow 主配置文件
+
+# 模型配置
+model_provider: "qianfan"  # openai, qianfan, deepseek
+model_name: "ERNIE-Bot-turbo"
+temperature: 0.7
+max_tokens: 4000
+timeout: 30
+
+# 系统提示
+system_prompt: "你是一个专业的中文AI助手，请用中文回答用户的问题。你具备以下能力：文本处理、情感分析、知识查询和HTTP请求。请根据用户需求合理使用这些工具。"
+
+# 工具配置
+enabled_tools:
+  - "text_processor"
+  - "sentiment_analyzer" 
+  - "knowledge_base"
+  - "http_client"
+
+# 缓存配置
+enable_cache: true
+cache_ttl: 3600
+
+# 重试配置
+max_retries: 3
+retry_delay: 1.0
+
+# 内存配置
+enable_memory: true
+memory_size: 100
+
+# 安全配置
+content_filter: true
+rate_limit: null
+
+# 日志配置
+log_level: "INFO"
+log_conversations: true
+
+# API密钥配置（通过环境变量设置）
+# OPENAI_API_KEY: "your-openai-key"
+# QIANFAN_ACCESS_KEY: "your-qianfan-access-key"
+# QIANFAN_SECRET_KEY: "your-qianfan-secret-key"
+# DEEPSEEK_API_KEY: "your-deepseek-key"

@@ -1,0 +1,198 @@
+# 客户服务智能体配置文件
+# Customer Service Agent Configuration
+
+# 应用配置
+app:
+  name: "customer-service-demo"
+  version: "1.0.0"
+  description: "客户服务智能体演示"
+  debug: true
+
+# 智能体配置
+agent:
+  type: "customer_service"
+  name: "客服助手"
+  description: "专业的客户服务智能体，提供友好、高效的客户支持"
+  
+  # 模型配置
+  model:
+    provider: "openai"  # openai, baidu_qianfan, baidu_aip
+    name: "gpt-3.5-turbo"
+    temperature: 0.3  # 较低温度确保回答一致性
+    max_tokens: 1500
+    timeout: 25
+    
+  # 系统提示
+  system_prompt: |
+    你是一位专业、友好的客户服务代表。你的目标是：
+    1. 提供准确、有用的信息
+    2. 以友好、耐心的态度对待每位客户
+    3. 快速解决客户问题
+    4. 在无法解决问题时，及时转接人工客服
+    
+    请始终保持专业、礼貌的语调，并尽力帮助客户解决问题。
+
+# 知识库配置
+knowledge_base:
+  enabled: true
+  data_path: "../../data/knowledge"
+  categories:
+    - name: "常见问题"
+      file: "faq.json"
+      priority: 1
+    - name: "产品信息"
+      file: "products.json"
+      priority: 2
+    - name: "政策条款"
+      file: "policies.json"
+      priority: 3
+  
+  # 搜索配置
+  search:
+    similarity_threshold: 0.75
+    max_results: 5
+    fuzzy_matching: true
+    
+# 对话管理
+conversation:
+  # 会话配置
+  session:
+    timeout: 1800  # 30分钟
+    max_turns: 50
+    save_history: true
+    
+  # 情感检测
+  sentiment:
+    enabled: true
+    negative_threshold: 0.3
+    escalation_threshold: 0.2  # 情感过于负面时升级
+    
+  # 意图识别
+  intent:
+    enabled: true
+    confidence_threshold: 0.7
+    supported_intents:
+      - "product_inquiry"
+      - "technical_support"
+      - "billing_question"
+      - "complaint"
+      - "compliment"
+      - "general_inquiry"
+
+# 工作流配置
+workflow:
+  # 自动回复
+  auto_reply:
+    enabled: true
+    greeting: "您好！我是智能客服助手，很高兴为您服务。请问有什么可以帮助您的吗？"
+    fallback: "抱歉，我没有完全理解您的问题。您能否提供更多详细信息？"
+    
+  # 人工转接
+  human_handoff:
+    enabled: true
+    triggers:
+      - "sentiment_negative"
+      - "complex_issue"
+      - "explicit_request"
+    message: "我将为您转接人工客服，请稍等..."
+    
+  # 问题分类
+  categorization:
+    enabled: true
+    categories:
+      - "技术支持"
+      - "账单问题"
+      - "产品咨询"
+      - "投诉建议"
+      - "其他"
+
+# 质量控制
+quality:
+  # 响应时间
+  response_time:
+    target: 3  # 秒
+    warning: 5
+    timeout: 10
+    
+  # 满意度
+  satisfaction:
+    enabled: true
+    survey_trigger: "conversation_end"
+    rating_scale: 5
+    
+  # 质量检查
+  checks:
+    - "response_relevance"
+    - "tone_appropriateness"
+    - "information_accuracy"
+
+# 统计配置
+analytics:
+  enabled: true
+  metrics:
+    - "conversation_count"
+    - "resolution_rate"
+    - "average_response_time"
+    - "customer_satisfaction"
+    - "escalation_rate"
+  
+  # 报告
+  reporting:
+    daily_summary: true
+    weekly_report: true
+    export_format: "json"
+
+# 集成配置
+integrations:
+  # CRM 系统
+  crm:
+    enabled: false
+    api_endpoint: "https://api.crm.example.com"
+    auth_token: "${CRM_API_TOKEN}"
+    
+  # 工单系统
+  ticketing:
+    enabled: false
+    system: "jira"  # jira, zendesk, custom
+    api_endpoint: "https://api.ticketing.example.com"
+    
+  # 通知系统
+  notifications:
+    enabled: true
+    channels:
+      - "email"
+      - "slack"
+    escalation_notify: true
+
+# 多语言支持
+localization:
+  default_language: "zh-CN"
+  supported_languages:
+    - "zh-CN"
+    - "en-US"
+  auto_detect: true
+
+# 安全配置
+security:
+  data_privacy: true
+  pii_detection: true
+  conversation_encryption: false
+  audit_logging: true
+
+# 性能配置
+performance:
+  cache_enabled: true
+  cache_ttl: 1800  # 30分钟
+  max_concurrent_sessions: 100
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 120
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/customer_service.log"
+  conversation_logs: "logs/conversations/"
+  max_size: "50MB"
+  backup_count: 10
